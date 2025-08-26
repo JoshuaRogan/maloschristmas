@@ -915,3 +915,78 @@ export const HomeLink = styled(Link)`
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
   }
 `;
+export const RecentWinners = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  /* Adjusted spacing for consistency */
+  margin: 0.75rem 0 1rem;
+`;
+export const WinnerPill = styled.button`
+  background: linear-gradient(145deg, #1c4d30, #123d26);
+  color: #f4fbf6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem 0.5rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  cursor: pointer;
+  position: relative;
+  box-shadow:
+    0 4px 12px -6px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+  transition:
+    background 0.25s,
+    transform 0.15s,
+    box-shadow 0.25s;
+  .pill-year {
+    background: linear-gradient(135deg, #2b9348, #1d6d34);
+    color: #fff;
+    padding: 0.25rem 0.5rem 0.28rem;
+    border-radius: 6px;
+    font-size: 0.55rem;
+    letter-spacing: 0.7px;
+    font-weight: 700;
+    box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.6);
+  }
+  .pill-person {
+    font-size: 0.7rem;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+  }
+  .pill-guess {
+    font-size: 0.65rem;
+    font-weight: 600;
+    opacity: 0.85;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill-total {
+    font-size: 0.6rem;
+    font-weight: 600;
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background: linear-gradient(145deg, #256441, #184f32);
+  }
+  &:active {
+    transform: translateY(1px) scale(0.97);
+  }
+  &.active {
+    background: linear-gradient(145deg, #2b9348, #1d6d34);
+    box-shadow:
+      0 4px 14px -6px rgba(0, 0, 0, 0.65),
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  }
+`;

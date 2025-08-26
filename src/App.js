@@ -13,6 +13,13 @@ import {
   Loading,
   AllTimeTotalBar,
   HomeLink,
+  Card,
+  CardTitle,
+  TableScroll,
+  Table,
+  // Added pills
+  RecentWinners,
+  WinnerPill,
 } from './components/styled';
 // Data / hooks
 import { parseCsv, sanitizeRow } from './utils/csv';
@@ -148,6 +155,26 @@ function App() {
     () => deriveAverageRanks(gifts, guesses, giftsYearTotals),
     [gifts, guesses, giftsYearTotals],
   );
+  // Added: build winner summary rows with guesses
+  const giftsTotalMap = useMemo(
+    () => Object.fromEntries(giftsYearTotals.map((g) => [g.year, g.total])),
+    [giftsYearTotals],
+  );
+  const winnerSummaryRows = useMemo(() => {
+    if (!winnersByYear.length || !guesses) return [];
+    return winnersByYear
+      .slice()
+      .sort((a, b) => Number(b.year) - Number(a.year))
+      .flatMap((y) => {
+        const total = giftsTotalMap[y.year];
+        return y.winners.map((w) => {
+          const guessRow = guesses.find((gr) => gr.Person === w.person);
+          // sanitizeRow already converted numeric values; direct access
+          const guessVal = guessRow ? guessRow[y.year] : null;
+          return { year: y.year, person: w.person, total, guess: guessVal };
+        });
+      });
+  }, [winnersByYear, guesses, giftsTotalMap]);
 
   const yearIndex = allYears.indexOf(year);
   const prevYear = yearIndex > 0 ? allYears[yearIndex - 1] : null;
@@ -194,6 +221,49 @@ function App() {
         onSelectYear={setYear}
         exactYearSet={exactYearSet}
       />
+      {/* Recent winners pills */}
+      <RecentWinners aria-label="Recent winners quick select">
+        {winnersByYear
+          .slice()
+          .sort((a, b) => Number(b.year) - Number(a.year))
+          .slice(0, 5)
+          .map((y) => {
+            const totalForYear = giftsTotalMap[y.year];
+            return (
+              <WinnerPill
+                key={y.year + (y.winners[0] ? y.winners[0].person : '')}
+                onClick={() => setYear(y.year)}
+                className={year === y.year ? 'active' : ''}
+                title={`Set year to ${y.year}`}
+                aria-pressed={year === y.year}
+              >
+                <span className="pill-year">{y.year}</span>
+                {y.winners.length > 0 ? (
+                  <>
+                    <span className="pill-person">{y.winners[0].person}</span>
+                    {y.winners[0].guess != null && (
+                      <span className="pill-guess">{y.winners[0].guess}</span>
+                    )}
+                    {typeof totalForYear === 'number' && (
+                      <span className="pill-total" aria-label="Total gifts">
+                        • {totalForYear}
+                      </span>
+                    )}
+                    {y.winners.length > 1 && (
+                      <span className="pill-person" style={{ opacity: 0.7 }}>
+                        +{y.winners.length - 1}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="pill-person" style={{ opacity: 0.6 }}>
+                    TBD
+                  </span>
+                )}
+              </WinnerPill>
+            );
+          })}
+      </RecentWinners>
       <GroupWrapper>
         <YearNav style={{ margin: '0.5rem 0 0.75rem' }}>
           <YearArrow onClick={() => prevYear && setYear(prevYear)} disabled={!prevYear}>
@@ -250,6 +320,45 @@ function App() {
         <BestGuessers bestGuessers={bestGuessers} />
         <AverageRankLeaderboard averageRanks={averageRanks} />
         <AllTimeMeta meta={allTimeMeta} />
+      </GroupWrapper>
+      {/* Added yearly winners summary table */}
+      <GroupWrapper>
+        <Card style={{ width: '100%' }}>
+          <CardTitle>Yearly Winners Summary</CardTitle>
+          <TableScroll $maxHeight={420}>
+            <Table>
+              <thead>
+                <tr>
+                  <th className="table-num" style={{ textAlign: 'right' }}>
+                    Year
+                  </th>
+                  <th className="table-person">Winner</th>
+                  <th className="table-num">Total Gifts</th>
+                  <th className="table-num">Guess</th>
+                </tr>
+              </thead>
+              <tbody>
+                {winnerSummaryRows.map((r, idx) => (
+                  <tr key={idx}>
+                    <td className="table-num" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                      {r.year}
+                    </td>
+                    <td className="table-person">{r.person}</td>
+                    <td className="table-num">{r.total?.toLocaleString?.() ?? '-'}</td>
+                    <td className="table-num">{r.guess != null ? r.guess : '-'}</td>
+                  </tr>
+                ))}
+                {!winnerSummaryRows.length && (
+                  <tr>
+                    <td className="table-text" colSpan={4} style={{ padding: '6px', opacity: 0.6 }}>
+                      No winners yet.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+          </TableScroll>
+        </Card>
       </GroupWrapper>
       <Footer>
         <div style={{ margin: '0 0 0.75rem', display: 'flex', justifyContent: 'center' }}>
