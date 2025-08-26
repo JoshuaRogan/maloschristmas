@@ -47,10 +47,12 @@ export default function WinnerSection({
   return (
     <WinnerHighlight>
       <WinnerImageBox
-        className={orientation}
+        className={`${orientation}${!(winners.length > 0 && imgSrc) ? ' empty' : ''}`}
         onClick={() => winners.length > 0 && imgSrc && onOpenCarousel(year)}
-        title={winners.length > 0 ? 'View winner photos' : undefined}
-        aria-label="Winner photo (open carousel)"
+        title={winners.length > 0 && imgSrc ? 'View winner photos' : undefined}
+        aria-label={
+          winners.length > 0 && imgSrc ? 'Winner photo (open carousel)' : 'Winner photo placeholder'
+        }
       >
         {winners.length > 0 && imgSrc ? (
           <>
@@ -66,9 +68,17 @@ export default function WinnerSection({
             />
           </>
         ) : (
-          <span style={{ fontSize: '.6rem', textAlign: 'center', padding: '0 .4rem' }}>
-            {winners.length > 0 ? 'Add winner photo' : 'No winner yet'}
-          </span>
+          <div className="winner-placeholder" aria-hidden={winners.length === 0 ? 'false' : 'true'}>
+            <div className="icon" role="img" aria-label="No winner photo">
+              📸
+            </div>
+            <div style={{ fontWeight: 600 }}>
+              {winners.length > 0 ? 'Add Photo' : 'Awaiting Winner'}
+            </div>
+            <div style={{ fontSize: '0.55rem', opacity: 0.65 }}>
+              {winners.length > 0 ? 'Click to upload later' : 'Results pending'}
+            </div>
+          </div>
         )}
       </WinnerImageBox>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '.55rem' }}>

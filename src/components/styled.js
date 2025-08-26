@@ -625,32 +625,67 @@ export const WinnerImageBox = styled.div`
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.65rem;
   letter-spacing: 0.5px;
-  &:hover {
-    transform: scale(1.02);
+  &.empty {
+    cursor: default;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+    border: 1px dashed rgba(255, 255, 255, 0.28);
     box-shadow:
-      0 8px 18px -6px rgba(0, 0, 0, 0.65),
-      0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+      0 4px 12px -4px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    color: rgba(255, 255, 255, 0.55);
   }
-  &:active {
-    transform: scale(0.97);
+  &.empty:hover {
+    transform: none;
+    box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
   }
-  &.portrait {
-    width: 130px;
+  & .winner-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    aspect-ratio: 4 / 5; /* consistent height */
+    border-radius: 12px;
+    background: radial-gradient(
+      circle at 30% 30%,
+      rgba(255, 255, 255, 0.08),
+      rgba(255, 255, 255, 0.02)
+    );
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    text-align: center;
+    padding: 0.4rem 0.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  & .winner-placeholder:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.05) 0 10px,
+      rgba(255, 255, 255, 0) 10px 20px
+    );
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  & .winner-placeholder .icon {
+    font-size: 1.9rem;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+  }
+  &.portrait .winner-placeholder {
+    aspect-ratio: 3 / 4;
   }
   @media (max-width: 600px) {
-    width: 140px;
-    &.portrait {
-      width: 120px;
+    & .winner-placeholder {
+      font-size: 0.6rem;
+    }
+    & .winner-placeholder .icon {
+      font-size: 1.6rem;
     }
   }
-`;
-export const WinnerImage = styled.img`
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  max-width: 100%;
-  border-radius: calc(18px - 4px); /* match container radius minus padding for clean alignment */
 `;
 // New loading indicator for winner image (non-carousel)
 const winnerImgSpin = keyframes`
@@ -989,4 +1024,12 @@ export const WinnerPill = styled.button`
       0 4px 14px -6px rgba(0, 0, 0, 0.65),
       0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   }
+`;
+export const WinnerImage = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  max-width: 100%;
+  border-radius: calc(18px - 4px);
 `;
