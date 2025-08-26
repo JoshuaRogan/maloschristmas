@@ -36,6 +36,7 @@ import { deriveWinnersByYear, deriveOverallWinCounts, deriveAllTimeMeta } from '
 import { winnerImageMap, buildImageUrl } from '../utils/images';
 import WinnerCarousel from './WinnerCarousel';
 import usePageTitle from '../hooks/usePageTitle';
+import { getGiftAliasGroup } from '../utils/people';
 
 export default function PersonProfile() {
   const { person: personParam } = useParams();
@@ -101,8 +102,21 @@ export default function PersonProfile() {
   // Per-year data for the person
   const timeline = useMemo(() => {
     if (!gifts || !guesses || !person) return [];
+    // Support gift alias groups so that gift contributions are summed across aliases
+    const giftAliasGroup = getGiftAliasGroup(person);
     const guessRow = guesses.find((r) => r.Person === person) || {};
-    const contribRow = gifts.find((r) => r.Person === person) || {};
+    // Build aggregate contribution row combining aliases (case-insensitive match)
+    const contribRows = gifts.filter((r) =>
+      giftAliasGroup.some((n) => n.toLowerCase() === (r.Person || '').toLowerCase()),
+    );
+    const contribRow = contribRows.reduce((acc, row) => {
+      Object.entries(row).forEach(([k, v]) => {
+        if (k === 'Person') return;
+        const num = typeof v === 'number' ? v : Number(v) || 0;
+        acc[k] = (acc[k] || 0) + num;
+      });
+      return acc;
+    }, {});
     return allYears.map((year) => {
       const total = (giftsYearTotals.find((g) => g.year === year) || {}).total || 0;
       const guessRaw = guessRow[year];
@@ -205,7 +219,19 @@ export default function PersonProfile() {
     if (!gifts || !guesses || !giftsYearTotals.length) return [];
     return allPeople.map((p) => {
       const guessRow = guesses.find((r) => r.Person === p) || {};
-      const contribRow = gifts.find((r) => r.Person === p) || {};
+      // Aggregate gifts across alias group for each person (case-insensitive)
+      const aliasGroup = getGiftAliasGroup(p);
+      const contribRows = gifts.filter((r) =>
+        aliasGroup.some((n) => n.toLowerCase() === (r.Person || '').toLowerCase()),
+      );
+      const contribRow = contribRows.reduce((acc, row) => {
+        Object.entries(row).forEach(([k, v]) => {
+          if (k === 'Person') return;
+          const num = typeof v === 'number' ? v : Number(v) || 0;
+          acc[k] = (acc[k] || 0) + num;
+        });
+        return acc;
+      }, {});
       let yearsPlayed = 0;
       const diffs = [];
       let biggestContribution = 0;
