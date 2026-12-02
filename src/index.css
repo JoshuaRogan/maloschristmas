@@ -253,10 +253,6 @@ a {
   gap: 1rem;
 }
 
-.record-grid > .wide {
-  grid-column: 1 / -1;
-}
-
 .chart-area {
   width: 100%;
   min-width: 0;
@@ -284,22 +280,199 @@ a {
   border-radius: 2px;
   font-style: normal;
 }
-.chart-key:not(:first-child) {
-  margin-left: 0.55rem;
-}
-.chart-key.winner {
-  background: var(--green);
-}
-.chart-key.under {
-  background: #92a58f;
-}
-.chart-key.over {
-  background: var(--wine);
-}
 .chart-key.exact {
   border: 2px solid var(--gold);
   border-radius: 50%;
 }
+
+.guess-counts,
+.guess-statistics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+
+.guess-counts {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.guess-counts > div {
+  min-width: 0;
+  padding: 0.45rem clamp(0.35rem, 1.5vw, 0.9rem);
+}
+
+.guess-counts > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.guess-counts dt,
+.guess-statistics dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.guess-counts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.guess-key {
+  flex: 0 0 0.52rem;
+  height: 0.52rem;
+  border-radius: 2px;
+}
+
+.guess-key.under,
+.guess-chart-bar.under {
+  background: var(--green);
+}
+
+.guess-key.exact,
+.guess-chart-bar.exact {
+  background: var(--gold);
+}
+
+.guess-key.over,
+.guess-chart-bar.over {
+  background: var(--wine);
+}
+
+.guess-counts dd,
+.guess-statistics dd {
+  margin: 0.18rem 0 0;
+  color: var(--forest);
+  font: 600 1.25rem/1.12 var(--heading);
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.guess-chart-guide,
+.guess-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.79rem;
+}
+
+.guess-chart-guide > span + span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--forest);
+  font-weight: 700;
+}
+
+.guess-chart-guide i {
+  height: 0.75rem;
+  border-left: 2px dashed currentColor;
+}
+
+.guess-chart-plot {
+  position: relative;
+  height: 3.75rem;
+  margin-top: 0.32rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.guess-chart-bin {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.guess-chart-bar {
+  width: calc(100% - min(24%, 0.38rem));
+  margin-inline: auto;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+}
+
+.guess-chart-bar.exact {
+  position: absolute;
+  bottom: 0;
+  width: 0.62rem;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.guess-chart-target {
+  position: absolute;
+  inset-block: 0;
+  transform: translateX(-50%);
+  border-left: 2px dashed var(--forest);
+  pointer-events: none;
+}
+
+.guess-chart-axis {
+  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.guess-statistics {
+  gap: 0.45rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.guess-insight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18rem 0.65rem;
+  margin-bottom: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 7px;
+  background: var(--wine-pale);
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+
+.guess-insight strong {
+  color: var(--wine);
+}
+
+.guess-insight a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
+.leaderboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+}
+
+.leaderboard-toggle {
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-muted);
+  color: var(--forest);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.leaderboard-toggle:hover {
+  background: var(--sage);
+}
+
+.leaderboard-player a {
+  color: inherit;
+  text-decoration: none;
+}
+
 .stat-suffix {
   color: var(--muted);
   font: 600 0.82rem/1.2 var(--body);

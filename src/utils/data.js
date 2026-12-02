@@ -70,8 +70,6 @@ export function compareGuessRows(a, b) {
 export function deriveYearStats(personYear) {
   const withGuess = personYear.filter((p) => p.guess != null);
   if (!withGuess.length) return null;
-  const worstDiff = Math.max(...withGuess.map((p) => p.diff));
-  const worstPeople = withGuess.filter((p) => p.diff === worstDiff).map((p) => p.person);
   const guesses = withGuess.map((p) => p.guess).sort((a, b) => a - b);
   const avgGuess = guesses.reduce((a, b) => a + b, 0) / guesses.length;
   const medianGuess =
@@ -81,16 +79,12 @@ export function deriveYearStats(personYear) {
   const overCount = withGuess.filter((p) => p.over).length;
   const perfectCount = withGuess.filter((p) => !p.over && p.diff === 0).length;
   const meanAbsDiff = withGuess.reduce((a, b) => a + b.diff, 0) / withGuess.length;
-  const range = `${guesses[0]} - ${guesses[guesses.length - 1]}`;
   return {
-    worstDiff,
-    worstPeople,
     avgGuess,
     medianGuess,
     overCount,
     perfectCount,
     meanAbsDiff,
-    range,
     totalGuesses: withGuess.length,
   };
 }

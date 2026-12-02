@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { Card, CardTitle, TableScroll, Table, Stat } from './styled';
+import { RecordDetails, TableScroll, Table, Stat } from './styled';
 import { Link } from 'react-router-dom';
 
 export default function BestGuessers({ bestGuessers }) {
@@ -79,8 +79,8 @@ export default function BestGuessers({ bestGuessers }) {
   );
 
   return (
-    <Card style={{ margin: 0 }}>
-      <CardTitle>Best guesser index</CardTitle>
+    <RecordDetails>
+      <summary>Best guesser index</summary>
       <Stat>
         <strong>Index</strong> = Accuracy × Participation
       </Stat>
@@ -130,6 +130,6 @@ export default function BestGuessers({ bestGuessers }) {
           </tbody>
         </Table>
       </TableScroll>
-    </Card>
+    </RecordDetails>
   );
 }

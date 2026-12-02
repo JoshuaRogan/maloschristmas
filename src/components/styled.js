@@ -30,6 +30,51 @@ export const CardTitle = styled.h2`
   letter-spacing: -0.025em;
 `;
 
+export const RecordDetails = styled(Card).attrs({ as: 'details' })`
+  grid-column: 1 / -1;
+  padding-block: 0;
+
+  &[open] {
+    padding-bottom: clamp(0.95rem, 2vw, 1.45rem);
+  }
+
+  > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+    padding-block: 0.5rem;
+    list-style: none;
+    cursor: pointer;
+    color: var(--forest);
+    font: 600 1.22rem/1.25 var(--heading);
+  }
+
+  > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  > summary::after {
+    content: '';
+    flex: 0 0 0.75rem;
+    height: 0.75rem;
+    background:
+      linear-gradient(var(--wine), var(--wine)) center / 100% 2px no-repeat,
+      linear-gradient(var(--wine), var(--wine)) center / 2px 100% no-repeat;
+  }
+
+  &[open] > summary {
+    border-bottom: 1px solid var(--line);
+  }
+
+  &[open] > summary::after {
+    background-size:
+      100% 2px,
+      0 0;
+  }
+`;
+
 export const Select = styled.select`
   appearance: none;
   min-height: 44px;
@@ -95,7 +140,7 @@ export const GroupWrapper = styled.div`
 
 export const YearGrid = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.14fr);
   align-items: start;
   gap: 1rem;
 
@@ -236,7 +281,7 @@ export const Loading = styled.div`
 
 export const TableScroll = styled.div`
   overflow: auto;
-  max-height: ${(props) => props.$maxHeight || 340}px;
+  max-height: ${({ $maxHeight }) => ($maxHeight === null ? 'none' : `${$maxHeight || 340}px`)};
   border: 1px solid var(--line);
   border-radius: 9px;
   scrollbar-width: thin;
@@ -369,13 +414,6 @@ export const TooltipBox = styled.div`
   background: var(--surface);
   box-shadow: 0 4px 18px rgba(25, 37, 28, 0.13);
   font-size: 0.875rem;
-`;
-
-export const YearLeaderboardLayout = styled.div`
-  min-width: 0;
-`;
-export const LeaderboardTableCol = styled.div`
-  min-width: 0;
 `;
 
 export const RankBadge = styled.div`

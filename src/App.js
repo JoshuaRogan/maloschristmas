@@ -20,7 +20,6 @@ import { parseCsv, sanitizeRow } from './utils/csv';
 import {
   buildYearTotals,
   combinePersonYear,
-  compareGuessRows,
   deriveYearStats,
   deriveWinnersByYear,
   deriveOverallWinCounts,
@@ -33,9 +32,8 @@ import usePageTitle from './hooks/usePageTitle';
 // Components
 import TotalGiftsLineChart from './components/TotalGiftsLineChart';
 import WinnerSection from './components/WinnerSection';
-import YearStats from './components/YearStats';
+import GuessDistribution from './components/GuessDistribution';
 import YearLeaderboard from './components/YearLeaderboard';
-import YearBarChart from './components/YearBarChart';
 import OverallWinners from './components/OverallWinners';
 import BestGuessers from './components/BestGuessers';
 import WinnerCarousel from './components/WinnerCarousel';
@@ -92,35 +90,17 @@ function App() {
         : [],
     [gifts, guesses, year, totalGiftsSelectedYear],
   );
-  const sortedPersonYear = useMemo(
-    () =>
-      personYear
-        .filter((r) => r.guess != null)
-        .slice()
-        .sort(compareGuessRows),
-    [personYear],
-  );
-  const { winnerDiff, anyNonOver } = useMemo(() => {
-    const valid = personYear.filter((p) => p.guess != null);
-    if (!valid.length) return { winnerDiff: null, anyNonOver: false };
-    const nonOver = valid.filter((p) => !p.over);
-    if (nonOver.length) {
-      const d = Math.min(...nonOver.map((p) => p.diff));
-      return { winnerDiff: d, anyNonOver: true };
-    }
-    const d = Math.min(...valid.map((p) => p.diff));
-    return { winnerDiff: d, anyNonOver: false };
-  }, [personYear]);
+  const rankedGuesses = useMemo(() => personYear.filter((row) => row.guess != null), [personYear]);
   const currentYearWinners = useMemo(() => {
-    if (winnerDiff == null) return [];
-    return personYear.filter(
-      (p) =>
-        p.guess != null &&
-        ((anyNonOver && !p.over && p.diff === winnerDiff) ||
-          (!anyNonOver && p.over && p.diff === winnerDiff)),
-    );
-  }, [personYear, winnerDiff, anyNonOver]);
-  const yearAgg = useMemo(() => deriveYearStats(personYear), [personYear]);
+    const [winningGuess] = rankedGuesses;
+    return winningGuess
+      ? rankedGuesses.filter(
+          ({ over, diff }) => over === winningGuess.over && diff === winningGuess.diff,
+        )
+      : [];
+  }, [rankedGuesses]);
+  const [winningGuess] = currentYearWinners;
+  const yearStats = useMemo(() => deriveYearStats(rankedGuesses), [rankedGuesses]);
   const winnersByYear = useMemo(
     () => deriveWinnersByYear(gifts, guesses, giftsYearTotals),
     [gifts, guesses, giftsYearTotals],
@@ -201,8 +181,8 @@ function App() {
       <WinnerSection
         year={year}
         winners={currentYearWinners}
-        winnerDiff={winnerDiff}
-        anyNonOver={anyNonOver}
+        winnerDiff={winningGuess?.diff ?? null}
+        anyNonOver={winningGuess?.over === false}
         totalGifts={totalGiftsSelectedYear}
         winnerImageMap={winnerImageMap}
         onOpenCarousel={openCarouselForYear}
@@ -220,7 +200,6 @@ function App() {
             <h2 className="section-heading" id="results-heading">
               Contest results
             </h2>
-            <p className="section-intro">Browse the guesses and gift totals from each Christmas.</p>
           </div>
           <YearNav>
             <label htmlFor="contest-year">Year</label>
@@ -275,27 +254,19 @@ function App() {
             })}
         </RecentWinners>
         <YearGrid>
+          {yearStats && totalGiftsSelectedYear != null && (
+            <GuessDistribution
+              year={year}
+              guesses={rankedGuesses}
+              yearStats={yearStats}
+              total={totalGiftsSelectedYear}
+            />
+          )}
           <YearLeaderboard
-            sortedPersonYear={sortedPersonYear}
-            winnerDiff={winnerDiff}
-            anyNonOver={anyNonOver}
+            key={year}
+            rankedGuesses={rankedGuesses}
+            winners={currentYearWinners}
             year={year}
-          />
-          <YearStats
-            totalGifts={totalGiftsSelectedYear}
-            personYear={personYear}
-            winnerDiff={winnerDiff}
-            anyNonOver={anyNonOver}
-            yearAgg={yearAgg}
-            year={year}
-          />
-          <YearBarChart
-            year={year}
-            personYear={personYear}
-            anyNonOver={anyNonOver}
-            winnerDiff={winnerDiff}
-            totalGiftsSelectedYear={totalGiftsSelectedYear}
-            winWidth={winWidth}
           />
         </YearGrid>
       </section>
@@ -354,9 +325,7 @@ function App() {
           </Card>
           <BestGuessers bestGuessers={bestGuessers} />
           <AverageRankLeaderboard averageRanks={averageRanks} />
-          <div className="wide">
-            <AllTimeMeta meta={allTimeMeta} />
-          </div>
+          <AllTimeMeta meta={allTimeMeta} />
         </GroupWrapper>
       </section>
       {showCarousel && (

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { Card, CardTitle, TableScroll, Table, Stat } from './styled';
+import { RecordDetails, TableScroll, Table, Stat } from './styled';
 import { Link } from 'react-router-dom';
 
 export default function AverageRankLeaderboard({ averageRanks }) {
@@ -74,8 +74,8 @@ export default function AverageRankLeaderboard({ averageRanks }) {
   );
 
   return (
-    <Card style={{ margin: 0 }}>
-      <CardTitle>Average rank</CardTitle>
+    <RecordDetails>
+      <summary>Average rank</summary>
       <Stat>Lower is better. Players qualify after {MIN_YEARS} years with a guess.</Stat>
       <TableScroll tabIndex={0} aria-label="Average rank table">
         <Table>
@@ -120,6 +120,6 @@ export default function AverageRankLeaderboard({ averageRanks }) {
           </tbody>
         </Table>
       </TableScroll>
-    </Card>
+    </RecordDetails>
   );
 }

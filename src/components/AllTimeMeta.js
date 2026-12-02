@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Card,
-  CardTitle,
+  RecordDetails,
   TableScroll,
   Table,
   StatBoxGrid,
@@ -53,8 +52,8 @@ export default function AllTimeMeta({ meta }) {
         ))
       : '—';
   return (
-    <Card>
-      <CardTitle>Contest milestones</CardTitle>
+    <RecordDetails>
+      <summary>Contest milestones</summary>
       <StatBoxGrid>
         <StatBox>
           <StatLabel>Spot-On Wins</StatLabel>
@@ -305,6 +304,6 @@ export default function AllTimeMeta({ meta }) {
           </TableScroll>
         </div>
       )}
-    </Card>
+    </RecordDetails>
   );
 }
