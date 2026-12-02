@@ -49,26 +49,31 @@ export default function WinnerImagesGallery() {
     };
   }, []);
 
-  const photos = entries?.filter(({ src }) => src) ?? [];
-  const missingPhotos = entries?.filter(({ src }) => !src) ?? [];
+  const firstPhotoYear = entries?.find(({ src }) => src)?.year;
+  const missingCount = entries?.filter(({ src }) => !src).length ?? 0;
+  const currentYear = String(new Date().getFullYear());
 
   return (
     <Wrapper>
       <div className="gallery-heading">
         <h1 className="page-heading">Winner photos</h1>
-        <p className="section-intro">Prize photos from the Malos family gift-count contest.</p>
+        {entries && (
+          <p className="section-intro">
+            {entries.length - missingCount} photos · {missingCount} years without a photo
+          </p>
+        )}
       </div>
       {error && <Loading role="alert">{error}</Loading>}
       {!entries && !error && <Loading role="status">Loading winner photos…</Loading>}
       {entries && (
-        <>
-          <div className="photo-grid">
-            {photos.map(({ year, src, winners }) => {
-              const alt = winners.length
-                ? `${winners.map(({ person }) => person).join(' and ')} · ${year} contest winner`
-                : `${year} contest`;
-              return (
-                <article className="photo-card" key={year}>
+        <div className="photo-grid">
+          {entries.map(({ year, src, winners }) => {
+            const alt = winners.length
+              ? `${winners.map(({ person }) => person).join(' and ')} · ${year} contest winner`
+              : `${year} contest`;
+            return (
+              <article className="photo-card" key={year} aria-label={`${year} winner photo slot`}>
+                {src ? (
                   <button
                     type="button"
                     className="photo-card-image"
@@ -80,12 +85,16 @@ export default function WinnerImagesGallery() {
                       srcSet={buildSrcSet(src, [320, 480, 640, 800], { fit: 'contain' })}
                       sizes="(max-width: 500px) 44vw, (max-width: 980px) 30vw, 300px"
                       alt={alt}
-                      loading={year === photos[0].year ? 'eager' : 'lazy'}
+                      loading={year === firstPhotoYear ? 'eager' : 'lazy'}
                       decoding="async"
                     />
                   </button>
-                  <div className="photo-card-caption">
-                    <span className="photo-card-year">{year}</span>
+                ) : (
+                  <div className="photo-card-placeholder">No photo yet</div>
+                )}
+                <div className="photo-card-caption">
+                  <span className="photo-card-year">{year}</span>
+                  {winners.length > 0 ? (
                     <span>
                       {winners.map(({ person }, index) => (
                         <React.Fragment key={person}>
@@ -94,27 +103,16 @@ export default function WinnerImagesGallery() {
                         </React.Fragment>
                       ))}
                     </span>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-          {missingPhotos.length > 0 && (
-            <details className="photo-missing">
-              <summary>Years without a photo ({missingPhotos.length})</summary>
-              <ul>
-                {missingPhotos.map(({ year, winners }) => (
-                  <li key={year}>
-                    <strong>{year}</strong>
-                    {winners.length > 0 && (
-                      <span>{winners.map(({ person }) => person).join(', ')}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
+                  ) : (
+                    <span className="photo-card-no-result">
+                      {year === currentYear ? 'Results pending' : 'No winner recorded'}
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
       {carouselYear && (
         <WinnerCarousel

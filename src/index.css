@@ -645,10 +645,14 @@ a {
   overflow: hidden;
 }
 
-.photo-card-image {
-  display: block;
+.photo-card-image,
+.photo-card-placeholder {
   width: 100%;
   aspect-ratio: 4 / 3;
+}
+
+.photo-card-image {
+  display: block;
   overflow: hidden;
   border: 0;
   padding: 0;
@@ -693,31 +697,31 @@ a {
   font-weight: 650;
 }
 
-.photo-missing {
-  margin-top: 1.6rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-}
-.photo-missing summary {
-  cursor: pointer;
-  color: var(--forest);
+.photo-card-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  color: var(--muted);
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
   font-weight: 650;
 }
-.photo-missing ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0.8rem 0 0;
-  padding: 0;
+
+.photo-card-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0.65rem;
+  border: 1px dashed #a8aa9b;
+  border-radius: 6px;
+  pointer-events: none;
 }
-.photo-missing li {
-  display: flex;
-  gap: 0.5rem;
+
+.photo-card-no-result {
   color: var(--muted);
   font-size: 0.875rem;
+  font-weight: 400;
 }
 
 .carousel-feedback {
