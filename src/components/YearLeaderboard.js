@@ -16,7 +16,7 @@ export default function YearLeaderboard({ sortedPersonYear, winnerDiff, anyNonOv
       <YearLeaderboardLayout>
         <LeaderboardTableCol>
           <TableScroll $maxHeight={405} tabIndex={0} aria-label={`${year} leaderboard table`}>
-            <Table>
+            <Table className="year-results-table">
               <thead>
                 <tr>
                   <th className="table-rank">#</th>
@@ -45,14 +45,16 @@ export default function YearLeaderboard({ sortedPersonYear, winnerDiff, anyNonOv
                     >
                       <td className="table-rank">{i + 1}</td>
                       <td className="table-person">
-                        <Link
-                          to={`/profile/${encodeURIComponent(r.person)}`}
-                          style={{ color: 'inherit', textDecoration: 'none' }}
-                          title={`View ${r.person} profile`}
-                        >
-                          {r.person}
-                        </Link>
-                        {isWinner && <span className="result-winner">Winner</span>}
+                        <div className="leaderboard-player">
+                          <Link
+                            to={`/profile/${encodeURIComponent(r.person)}`}
+                            style={{ color: 'inherit', textDecoration: 'none' }}
+                            title={`View ${r.person} profile`}
+                          >
+                            {r.person}
+                          </Link>
+                          {isWinner && <span className="result-winner">Winner</span>}
+                        </div>
                       </td>
                       <td className="table-num">{r.guess}</td>
                       <td className="table-text">

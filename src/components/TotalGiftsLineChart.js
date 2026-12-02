@@ -64,7 +64,8 @@ export default function TotalGiftsLineChart({ data, year, winWidth, onSelectYear
               axisLine={false}
               tickLine={false}
               tickMargin={8}
-              interval={Math.max(1, Math.ceil(data.length / (winWidth < 600 ? 4 : 9)) - 1)}
+              interval="preserveStartEnd"
+              minTickGap={winWidth < 600 ? 23 : 37}
               tick={{ fill: 'var(--muted)', fontSize: 12 }}
             />
             <YAxis

@@ -155,7 +155,7 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
     const prev = document.body.style.overflow;
     const opener = document.activeElement;
     document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prev;
       opener?.focus();
@@ -163,7 +163,17 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
   }, []);
 
   useEffect(() => {
-    activeThumbnailRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const thumbnail = activeThumbnailRef.current;
+    if (!thumbnail) return;
+
+    const strip = thumbnail.parentElement;
+    const start = thumbnail.offsetLeft - 4;
+    const end = thumbnail.offsetLeft + thumbnail.offsetWidth + 4;
+    if (start < strip.scrollLeft) {
+      strip.scrollLeft = start;
+    } else if (end > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollLeft = end - strip.clientWidth;
+    }
   }, [index]);
 
   // Preload adjacent (high priority relative to others)

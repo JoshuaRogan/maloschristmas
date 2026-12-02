@@ -103,6 +103,7 @@ a {
 .site-header-inner {
   min-height: 78px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 1.25rem;
@@ -110,16 +111,17 @@ a {
 
 .site-brand {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.7rem;
   color: var(--forest);
   font: 650 clamp(1.3rem, 2.7vw, 1.65rem) / 1.1 var(--heading);
   text-decoration: none;
-  white-space: nowrap;
 }
 
 .site-mark {
   display: grid;
+  flex: 0 0 auto;
   place-items: center;
   width: 2.2rem;
   height: 2.2rem;
@@ -157,7 +159,6 @@ a {
 }
 
 .site-footer {
-  margin-top: 2rem;
   padding: 1.6rem 0;
   border-top: 1px solid var(--line);
   background: var(--surface-muted);
@@ -215,6 +216,11 @@ a {
 .gift-history {
   margin-top: 1rem;
 }
+
+.gift-history + .home-section {
+  margin-top: clamp(1.75rem, 4.5vw, 3.5rem);
+}
+
 .section-kicker {
   display: block;
   margin-bottom: 0.45rem;
@@ -298,9 +304,16 @@ a {
   color: var(--muted);
   font: 600 0.82rem/1.2 var(--body);
 }
+.leaderboard-player {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.14rem 0.45rem;
+  overflow-wrap: anywhere;
+}
+
 .result-winner {
   display: inline-block;
-  margin-left: 0.45rem;
   padding: 0.05rem 0.37rem;
   border-radius: 4px;
   background: #dbe7d7;
@@ -395,10 +408,12 @@ a {
     padding-top: 0.7rem;
   }
   .site-nav {
-    gap: clamp(0.9rem, 5vw, 1.55rem);
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 0 clamp(0.7rem, 3.8vw, 1.45rem);
   }
   .site-nav a {
-    min-height: 42px;
+    min-height: 44px;
     font-size: 0.86rem;
   }
 }
@@ -483,18 +498,25 @@ a {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(100%, 510px);
-  gap: 0.65rem;
+  gap: clamp(0.35rem, 1.45vw, 0.65rem);
   margin: clamp(1.35rem, 4vw, 2.6rem) 0 0;
   padding-top: 0.9rem;
   border-top: 1px solid #5b7362;
 }
 
+.winner-facts > div {
+  display: flex;
+  flex-direction: column;
+}
+
 .winner-facts dt {
   color: #d1dfd2;
   font-size: 0.8rem;
+  line-height: 1.3;
+  padding-bottom: 0.22rem;
 }
 .winner-facts dd {
-  margin: 0.22rem 0 0;
+  margin: auto 0 0;
   font: 600 clamp(1.35rem, 3vw, 2.3rem) / 1.12 var(--heading);
 }
 .winner-facts div:last-child dd {
@@ -559,7 +581,13 @@ a {
   font-size: 0.875rem;
 }
 
-@media (max-width: 720px) {
+@media (min-width: 581px) and (max-width: 900px) {
+  .winner-feature-content {
+    padding: 1.6rem 1.75rem;
+  }
+}
+
+@media (max-width: 580px) {
   .winner-feature {
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
@@ -568,6 +596,7 @@ a {
   .winner-feature-photo,
   .winner-feature-placeholder {
     aspect-ratio: 4 / 3;
+    max-height: 320px;
   }
   .winner-feature-content {
     padding: 1.5rem;
@@ -580,6 +609,12 @@ a {
   }
   .winner-facts {
     margin-top: 1.1rem;
+  }
+}
+
+@media (min-width: 500px) and (max-width: 580px) {
+  .winner-feature-photo img {
+    object-position: 56% 36%;
   }
 }
 
@@ -730,6 +765,13 @@ a {
   font-weight: 650;
 }
 
+@media (max-height: 500px) {
+  .carousel-thumbnail {
+    height: 44px;
+    flex-basis: 49px;
+  }
+}
+
 @media (max-width: 980px) {
   .photo-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -758,7 +800,41 @@ a {
 
 @media (max-width: 700px) {
   .profile-actions {
-    flex-wrap: wrap;
+    display: grid;
     width: 100%;
+    gap: 0.9rem;
+  }
+
+  .profile-winning-photos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    min-width: 0;
+  }
+
+  .profile-winning-photos h2 {
+    margin: 0;
+  }
+
+  .profile-wins {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 4px;
+    scrollbar-width: thin;
+  }
+
+  .profile-photo {
+    flex: 0 0 74px;
+    height: 61px;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 700px) {
+  .profile-actions {
+    display: flex;
+    flex-wrap: wrap;
   }
 }

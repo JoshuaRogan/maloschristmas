@@ -32,7 +32,7 @@ export const CardTitle = styled.h2`
 
 export const Select = styled.select`
   appearance: none;
-  min-height: 42px;
+  min-height: 44px;
   width: 100%;
   max-width: 100%;
   padding: 0.45rem 2.25rem 0.45rem 0.75rem;
@@ -52,6 +52,7 @@ export const Select = styled.select`
 export const YearNav = styled.div`
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.35rem;
   min-width: 0;
 
@@ -68,7 +69,7 @@ export const YearNav = styled.div`
 `;
 
 export const YearArrow = styled.button`
-  min-height: 42px;
+  min-height: 44px;
   padding: 0.4rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -114,10 +115,16 @@ export const RecentWinners = styled.div`
     grid-auto-flow: column;
     grid-auto-columns: minmax(7.65rem, 1fr);
     overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 4px;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
     padding: 4px 4px 0.6rem;
     margin: -4px -4px 0.65rem;
+  }
+
+  @media (max-width: 360px) {
+    grid-auto-columns: minmax(7rem, 1fr);
   }
 `;
 
@@ -134,6 +141,7 @@ export const WinnerPill = styled.button`
   color: var(--forest);
   text-align: left;
   line-height: 1.25;
+  scroll-snap-align: start;
 
   .pill-year {
     font-size: 0.8rem;
@@ -161,7 +169,7 @@ export const WinnersGrid = styled.div`
 
 export const StatBoxGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
   gap: 0.55rem;
 `;
 
@@ -176,6 +184,11 @@ export const StatBox = styled.div`
 
   &[data-highlight='true'] {
     background: var(--gold-pale);
+  }
+
+  @media (max-width: 600px) {
+    min-height: 76px;
+    padding-inline: 0.6rem;
   }
 `;
 
@@ -320,11 +333,30 @@ export const Table = styled.table`
   &.profile-table td {
     white-space: nowrap;
   }
+  &.year-results-table .table-text {
+    white-space: nowrap;
+  }
 
   @media (max-width: 600px) {
     th,
     td {
       padding: 0.56rem 0.5rem;
+    }
+    &.year-results-table .table-rank {
+      padding-inline: 0.34rem;
+    }
+    &.year-results-table .table-person {
+      width: 38%;
+    }
+    &.year-results-table .table-text {
+      font-size: 0.82rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    &.year-results-table th,
+    &.year-results-table td {
+      padding-inline: 0.35rem;
     }
   }
 `;
@@ -371,7 +403,7 @@ export const RankBadge = styled.div`
 
 export const HomeLink = styled(Link)`
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.8rem;
@@ -398,6 +430,10 @@ export const CarouselOverlay = styled.div`
   padding: 1rem;
   background: rgba(17, 31, 24, 0.94);
   color: #fff9ed;
+
+  @media (max-height: 500px) {
+    padding: 0.65rem;
+  }
 `;
 
 export const CarouselContent = styled.div`
@@ -407,12 +443,17 @@ export const CarouselContent = styled.div`
   margin: auto;
 
   .carousel-thumbnails {
+    position: relative;
     display: flex;
     gap: 0.45rem;
     max-width: 100%;
     overflow-x: auto;
     padding: 0.3rem;
     scrollbar-width: thin;
+  }
+
+  @media (max-height: 500px) {
+    gap: 0.45rem;
   }
 `;
 
@@ -431,6 +472,14 @@ export const CarouselImageWrap = styled.div`
     max-width: 100%;
     max-height: 68svh;
     object-fit: contain;
+  }
+
+  @media (max-height: 500px) {
+    min-height: min(32svh, 145px);
+
+    & > img {
+      max-height: max(90px, calc(100svh - 9rem));
+    }
   }
 `;
 
