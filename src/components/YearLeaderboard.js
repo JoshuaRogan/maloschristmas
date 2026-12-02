@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Card, CardTitle, Stat, TableScroll, Table } from './styled';
 
 export default function YearLeaderboard({ rankedGuesses, winners, year }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [winningGuess] = winners;
   const previewCount = Math.max(5, winners.length);
   const hasMore = rankedGuesses.length > previewCount;

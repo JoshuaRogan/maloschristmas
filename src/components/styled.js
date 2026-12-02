@@ -30,7 +30,7 @@ export const CardTitle = styled.h2`
   letter-spacing: -0.025em;
 `;
 
-export const RecordDetails = styled(Card).attrs({ as: 'details' })`
+export const RecordDetails = styled(Card).attrs({ as: 'details', open: true })`
   grid-column: 1 / -1;
   padding-block: 0;
 
