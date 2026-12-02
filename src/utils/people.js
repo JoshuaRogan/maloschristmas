@@ -18,6 +18,7 @@ export function matchPersonByParam(allPeople, param) {
   // Interpret as slug
   const slug = decoded.toLowerCase();
   const slugMap = new Map(allPeople.map((p) => [personToSlug(p), p]));
+  if (slug === 'carter') return slugMap.get('carter-nole') ?? null;
   if (slugMap.has(slug)) return slugMap.get(slug);
   return null;
 }

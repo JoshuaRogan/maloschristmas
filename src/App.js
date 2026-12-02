@@ -52,7 +52,7 @@ import AverageRankLeaderboard from './components/AverageRankLeaderboard';
 function App() {
   const [gifts, setGifts] = useState(null);
   const [guesses, setGuesses] = useState(null);
-  const [year, setYear] = useState('2024');
+  const [selectedYear, setYear] = useState(null);
   const [error, setError] = useState(null);
   const [showCarousel, setShowCarousel] = useState(false);
   const [carouselYear, setCarouselYear] = useState(null);
@@ -86,9 +86,7 @@ function App() {
     [giftsYearTotals],
   );
   const allYears = useMemo(() => giftsYearTotals.map((d) => d.year), [giftsYearTotals]);
-  useEffect(() => {
-    if (allYears.length && !allYears.includes(year)) setYear(allYears[allYears.length - 1]);
-  }, [allYears, year]);
+  const year = allYears.includes(selectedYear) ? selectedYear : allYears[allYears.length - 1];
   const totalGiftsSelectedYear = useMemo(
     () => (giftsYearTotals.find((d) => d.year === year) || {}).total ?? null,
     [giftsYearTotals, year],

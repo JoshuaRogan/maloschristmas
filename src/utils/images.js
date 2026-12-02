@@ -1,5 +1,6 @@
 // Map of year -> winner image path
 export const winnerImageMap = {
+  2025: '/christmas_winners/winner_2025.jpg',
   2024: '/christmas_winners/winner_2024.jpg',
   2023: '/christmas_winners/winner_2023.jpg',
   2022: '/christmas_winners/winner_2022.jpg',
