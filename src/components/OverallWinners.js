@@ -6,14 +6,12 @@ export default function OverallWinners({ winnersByYear, overallWinCounts }) {
   return (
     <WinnersGrid>
       <Card style={{ margin: 0 }}>
-        <CardTitle>Overall Winners (All Years)</CardTitle>
+        <CardTitle>Most wins</CardTitle>
         <Stat>
           Total years with winners: <strong>{winnersByYear.length}</strong>
         </Stat>
-        <div style={{ fontSize: '.6rem', opacity: 0.65, marginTop: 4 }}>
-          Gold ★ year = exact spot-on guess
-        </div>
-        <TableScroll>
+        <Stat>★ Exact winning guess</Stat>
+        <TableScroll $maxHeight={345} tabIndex={0} aria-label="Most wins table">
           <Table>
             <thead>
               <tr>
@@ -34,16 +32,13 @@ export default function OverallWinners({ winnersByYear, overallWinCounts }) {
                     >
                       {r.person}
                     </Link>
-                    {i === 0 && ' 🏆'}
                   </td>
                   <td className="table-num">{r.wins}</td>
                   <td className="table-text" style={{ whiteSpace: 'nowrap' }}>
                     {r.yearsDetailed.map((yObj, idx) => (
                       <span
                         key={yObj.year}
-                        style={
-                          yObj.exact ? { color: '#ffce3a', fontWeight: 600 } : { opacity: 0.85 }
-                        }
+                        style={yObj.exact ? { color: 'var(--gold)', fontWeight: 700 } : undefined}
                       >
                         {yObj.exact && '★'}
                         {yObj.year}

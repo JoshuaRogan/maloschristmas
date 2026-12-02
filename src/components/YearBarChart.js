@@ -35,7 +35,7 @@ export default function YearBarChart({
     });
   }, [personYear, anyNonOver, winnerDiff]);
 
-  const barChartHeight = winWidth < 600 ? 320 : 400;
+  const barChartHeight = winWidth < 600 ? 315 : 340;
   const xTickAngle = winWidth < 500 ? -70 : -45;
   const xTickFontSize = winWidth < 500 ? 9 : 11;
   const baseBarSlot = winWidth < 600 ? 34 : 40;
@@ -76,31 +76,20 @@ export default function YearBarChart({
     scrollMode && barOuterWidth ? Math.max(requiredBarWidth, barOuterWidth) : '100%';
 
   return (
-    <Card style={{ position: 'relative', gridColumn: '1 / -1' }}>
-      <CardTitle>Guesses ({year}) vs Total Gifts</CardTitle>
-      <div style={{ fontSize: '.6rem', opacity: 0.6, margin: '-0.25rem 0 .35rem' }}>
-        Sorted by closest guess (winner group first)
+    <Card style={{ gridColumn: '1 / -1' }}>
+      <div className="chart-heading">
+        <CardTitle>{year} guesses vs. total gifts</CardTitle>
+        <span className="chart-note">
+          <i className="chart-key winner" /> Winner
+          <i className="chart-key under" /> Under
+          <i className="chart-key over" /> Over
+        </span>
       </div>
-      {totalGiftsSelectedYear != null && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 10,
-            right: 12,
-            background: 'rgba(255,107,107,0.15)',
-            border: '1px solid #ff6b6b',
-            padding: '.35rem .55rem',
-            borderRadius: 8,
-            fontSize: '.6rem',
-            letterSpacing: '.5px',
-            backdropFilter: 'blur(4px)',
-          }}
-        >
-          Total: <strong style={{ color: '#ffb3b3' }}>{totalGiftsSelectedYear}</strong>
-        </div>
-      )}
       <div
+        className="chart-area"
         style={{ width: '100%', height: barChartHeight, overflowX: scrollMode ? 'auto' : 'hidden' }}
+        tabIndex={scrollMode ? 0 : undefined}
+        aria-label={scrollMode ? 'Guesses chart, scroll horizontally for more names' : undefined}
         ref={barOuterRef}
       >
         <div style={{ width: innerBarWidth, height: '100%' }}>
@@ -111,60 +100,52 @@ export default function YearBarChart({
               barCategoryGap={winWidth < 600 ? '8%' : '10%'}
               barGap={-2}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#244356" />
+              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--line)" />
               <XAxis
                 dataKey="person"
-                stroke="#aac2d8"
+                axisLine={false}
+                tickLine={false}
+                tickMargin={5}
                 angle={xTickAngle}
                 textAnchor="end"
                 interval={0}
                 height={winWidth < 500 ? 105 : 95}
-                tick={{ fontSize: xTickFontSize }}
+                tick={{ fill: 'var(--muted)', fontSize: xTickFontSize }}
               />
-              <YAxis stroke="#aac2d8" tick={{ fontSize: xTickFontSize }} />
+              <YAxis
+                width={34}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: 'var(--muted)', fontSize: xTickFontSize }}
+              />
               <Tooltip content={<CustomTooltip />} />
               <Bar
                 dataKey="guess"
                 name="Guess"
                 barSize={winWidth < 600 ? 12 : 16}
-                radius={[3, 3, 0, 0]}
+                radius={[4, 4, 0, 0]}
+                isAnimationActive={false}
               >
                 {barData.map((entry, idx) => {
                   const isWinner =
                     entry.guess != null &&
                     ((anyNonOver && !entry.over && entry.diff === winnerDiff) ||
                       (!anyNonOver && entry.over && entry.diff === winnerDiff));
-                  let fill = '#4dabf7';
-                  if (entry.over) fill = '#b3541e';
-                  if (isWinner) fill = entry.over ? '#ff922b' : '#2b9348';
-                  else if (!entry.over) {
-                    const ratio = Math.min(1, entry.diff / (totalGiftsSelectedYear || 1));
-                    const g = Math.round(180 + 30 * (1 - ratio));
-                    fill = `rgb(${50 + Math.round(40 * ratio)}, ${g}, 230)`;
-                  }
-                  return (
-                    <Cell
-                      key={`cell-${idx}`}
-                      fill={fill}
-                      stroke={isWinner ? '#fff' : undefined}
-                      strokeWidth={isWinner ? 1.5 : 0}
-                    />
-                  );
+                  const fill = isWinner ? 'var(--green)' : entry.over ? 'var(--wine)' : '#92a58f';
+                  return <Cell key={`cell-${idx}`} fill={fill} />;
                 })}
               </Bar>
               <ReferenceLine
                 y={totalGiftsSelectedYear || 0}
-                stroke="#ff6b6b"
-                strokeWidth={6}
+                stroke="var(--gold)"
+                strokeDasharray="5 4"
                 ifOverflow="extendDomain"
-                strokeOpacity={0.12}
-              />
-              <ReferenceLine
-                y={totalGiftsSelectedYear || 0}
-                stroke="#ff6b6b"
-                strokeDasharray="6 4"
-                strokeWidth={2}
-                label={{ value: 'Total Gifts', position: 'insideTop', fill: '#fff', fontSize: 10 }}
+                label={{
+                  value: `${totalGiftsSelectedYear ?? 0} gifts`,
+                  position: 'insideTopRight',
+                  fill: 'var(--gold)',
+                  fontSize: 11,
+                }}
               />
             </BarChart>
           </ResponsiveContainer>

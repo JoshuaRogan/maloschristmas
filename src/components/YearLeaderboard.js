@@ -12,10 +12,10 @@ import { Link } from 'react-router-dom';
 export default function YearLeaderboard({ sortedPersonYear, winnerDiff, anyNonOver, year }) {
   return (
     <Card style={{ display: 'flex', flexDirection: 'column' }}>
-      <CardTitle>{year} Leaderboard </CardTitle>
+      <CardTitle>{year} leaderboard</CardTitle>
       <YearLeaderboardLayout>
         <LeaderboardTableCol>
-          <TableScroll style={{ flex: 1, maxHeight: 'none' }}>
+          <TableScroll $maxHeight={405} tabIndex={0} aria-label={`${year} leaderboard table`}>
             <Table>
               <thead>
                 <tr>
@@ -52,15 +52,12 @@ export default function YearLeaderboard({ sortedPersonYear, winnerDiff, anyNonOv
                         >
                           {r.person}
                         </Link>
-                        {isWinner && ' 🎯'}
-                        {isCloserOver && ' ⚠️'}
+                        {isWinner && <span className="result-winner">Winner</span>}
                       </td>
                       <td className="table-num">{r.guess}</td>
                       <td className="table-text">
                         {r.over
-                          ? isWinner && !anyNonOver
-                            ? `All over – over by ${r.diff}`
-                            : `Over by ${r.diff}`
+                          ? `Over by ${r.diff}`
                           : r.diff === 0
                             ? 'Exact!'
                             : `Under by ${r.diff}`}

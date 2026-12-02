@@ -1,126 +1,89 @@
-import React, { useState, useMemo } from 'react';
-import {
-  WinnerHighlight,
-  WinnerImageBox,
-  WinnerImage,
-  WinnerTitle,
-  WinnerBadge,
-  WinnerNames,
-  WinnerPerson,
-  WinnerGuess,
-  WinnerMeta,
-  ImageLoadingIndicator,
-} from './styled';
-import { buildImageUrl, buildSrcSet } from '../utils/images';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import { buildImageUrl, buildSrcSet } from '../utils/images';
 
 export default function WinnerSection({
   year,
   winners,
   winnerDiff,
   anyNonOver,
+  totalGifts,
   winnerImageMap,
   onOpenCarousel,
 }) {
-  const [orientation, setOrientation] = useState('landscape');
-  const [imgLoading, setImgLoading] = useState(true);
-  const imgSrc = winnerImageMap[year];
-  // reset loading when image source changes
-  React.useEffect(() => {
-    if (imgSrc) {
-      setImgLoading(true);
-    }
-  }, [imgSrc]);
-  const optimized = useMemo(() => {
-    if (!imgSrc || !winners.length) return null;
-    return {
-      src: buildImageUrl(imgSrc, { w: 420, fit: 'contain', q: 75 }),
-      srcSet: buildSrcSet(imgSrc, [160, 240, 320, 420, 640], { fit: 'contain', q: 70 }),
-      sizes: '(max-width: 600px) 60vw, 320px',
-    };
-  }, [imgSrc, winners]);
-  const onLoad = (e) => {
-    const { naturalWidth: w, naturalHeight: h } = e.target;
-    if (w && h) setOrientation(h > w * 1.15 ? 'portrait' : 'landscape');
-    setImgLoading(false);
-  };
+  const winnerNames = winners.map(({ person }) => person);
+  const hasWinner = winnerNames.length > 0;
+  const photo = hasWinner ? winnerImageMap[year] : null;
+  const margin =
+    winnerDiff == null
+      ? '—'
+      : winnerDiff === 0
+        ? 'Exact'
+        : `${winnerDiff} ${anyNonOver ? 'under' : 'over'}`;
+  let result = 'No guesses recorded for this year.';
+  if (hasWinner) {
+    if (winnerDiff === 0) result = 'An exact guess.';
+    else if (anyNonOver) result = 'Closest without going over.';
+    else result = 'Closest guess in a year everyone went over.';
+  }
+
   return (
-    <WinnerHighlight>
-      <WinnerImageBox
-        className={`${orientation}${!(winners.length > 0 && imgSrc) ? ' empty' : ''}`}
-        onClick={() => winners.length > 0 && imgSrc && onOpenCarousel(year)}
-        title={winners.length > 0 && imgSrc ? 'View winner photos' : undefined}
-        aria-label={
-          winners.length > 0 && imgSrc ? 'Winner photo (open carousel)' : 'Winner photo placeholder'
-        }
-      >
-        {winners.length > 0 && imgSrc ? (
-          <>
-            {imgLoading && <ImageLoadingIndicator aria-label="Loading winner image" />}
-            <WinnerImage
-              {...optimized}
-              onLoad={onLoad}
-              onError={() => setImgLoading(false)}
-              loading="lazy"
-              decoding="async"
-              alt={`${winners[0].person} winner ${year}`}
-              style={imgLoading ? { visibility: 'hidden' } : undefined}
-            />
-          </>
-        ) : (
-          <div className="winner-placeholder" aria-hidden={winners.length === 0 ? 'false' : 'true'}>
-            <div className="icon" role="img" aria-label="No winner photo">
-              📸
-            </div>
-            <div style={{ fontWeight: 600 }}>
-              {winners.length > 0 ? 'Add Photo' : 'Awaiting Winner'}
-            </div>
-            <div style={{ fontSize: '0.55rem', opacity: 0.65 }}>
-              {winners.length > 0 ? 'Click to upload later' : 'Results pending'}
-            </div>
+    <section className="winner-feature" aria-labelledby="winner-heading">
+      <div className="winner-feature-content">
+        <span className="winner-kicker">
+          <span aria-hidden="true">✦</span> {year} contest{' '}
+          {winners.length > 1 ? 'winners' : 'winner'}
+        </span>
+        <h1 id="winner-heading">
+          {hasWinner
+            ? winnerNames.map((person, index) => (
+                <React.Fragment key={person}>
+                  {index > 0 && (index === winnerNames.length - 1 ? ' & ' : ', ')}
+                  <Link to={`/profile/${encodeURIComponent(person)}`}>{person}</Link>
+                </React.Fragment>
+              ))
+            : 'Winner to be determined'}
+        </h1>
+        <p className="winner-result">{result}</p>
+        <dl className="winner-facts">
+          <div>
+            <dt>Winning guess</dt>
+            <dd>{winners[0]?.guess ?? '—'}</dd>
           </div>
-        )}
-      </WinnerImageBox>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '.55rem' }}>
-        <WinnerTitle>
-          🏆 {year}
-          {winners.length > 1 ? ' Winners' : winners.length === 1 ? ' Winner' : ' Winner (TBD)'}
-        </WinnerTitle>
-        <WinnerBadge>
-          {winners.length === 0
-            ? 'Awaiting Guesses'
-            : anyNonOver
-              ? winnerDiff === 0
-                ? 'Exact Guess'
-                : 'Closest Without Going Over'
-              : 'All Over – Smallest Overage'}
-        </WinnerBadge>
+          <div>
+            <dt>Total gifts</dt>
+            <dd>{totalGifts ?? '—'}</dd>
+          </div>
+          <div>
+            <dt>Difference</dt>
+            <dd>{margin}</dd>
+          </div>
+        </dl>
       </div>
-      <WinnerNames>
-        {winners.length > 0 ? (
-          winners.map((w) => (
-            <WinnerPerson key={w.person}>
-              <div style={{ fontWeight: 700, letterSpacing: '.5px' }}>
-                <Link
-                  to={`/profile/${encodeURIComponent(w.person)}`}
-                  style={{ color: 'inherit', textDecoration: 'none' }}
-                >
-                  {w.person}
-                </Link>
-              </div>
-              <WinnerGuess>
-                <span style={{ fontSize: '.65rem', opacity: 0.65 }}>Guess</span>
-                <span>{w.guess}</span>
-              </WinnerGuess>
-              <WinnerMeta>
-                {w.diff === 0 ? 'Perfect!' : w.over ? `Over by ${w.diff}` : `Under by ${w.diff}`}
-              </WinnerMeta>
-            </WinnerPerson>
-          ))
-        ) : (
-          <div style={{ fontSize: '.75rem', opacity: 0.7 }}>No valid guesses yet.</div>
-        )}
-      </WinnerNames>
-    </WinnerHighlight>
+      {photo ? (
+        <button
+          type="button"
+          className="winner-feature-photo"
+          onClick={() => onOpenCarousel(year)}
+          aria-label={`Open ${year} winner photo`}
+        >
+          <img
+            src={buildImageUrl(photo, { w: 800, fit: 'contain', q: 80 })}
+            srcSet={buildSrcSet(photo, [480, 720, 960, 1200], { fit: 'contain', q: 80 })}
+            sizes="(max-width: 720px) 90vw, (max-width: 1250px) 45vw, 550px"
+            alt={`${winnerNames.join(' and ')} · ${year} contest winner`}
+            decoding="async"
+          />
+          <span className="winner-photo-action" aria-hidden="true">
+            View photo
+          </span>
+        </button>
+      ) : (
+        <div className="winner-feature-placeholder">
+          <span aria-hidden="true">✦</span>
+          <span>No winner photo for {year}</span>
+        </div>
+      )}
+    </section>
   );
 }

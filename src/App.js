@@ -1,23 +1,17 @@
 import React, { useEffect, useState, useMemo } from 'react';
-// REFACTORED: moved styled-components to components/styled.js
+import { Link } from 'react-router-dom';
 import {
   Wrapper,
-  Title,
   GroupWrapper,
   YearNav,
   YearArrow,
-  YearSelectWrap,
   Select,
   YearGrid,
-  Footer,
   Loading,
-  AllTimeTotalBar,
-  HomeLink,
   Card,
   CardTitle,
   TableScroll,
   Table,
-  // Added pills
   RecentWinners,
   WinnerPill,
 } from './components/styled';
@@ -184,6 +178,10 @@ function App() {
     setShowCarousel(true);
   };
   const closeCarousel = () => setShowCarousel(false);
+  const showChartYear = (chartYear) => {
+    setYear(chartYear);
+    document.getElementById('contest-results')?.scrollIntoView();
+  };
 
   if (error)
     return (
@@ -200,94 +198,81 @@ function App() {
 
   return (
     <Wrapper>
-      <Title>Malos Family Christmas</Title>
-      <AllTimeTotalBar>
-        <span className="emoji" role="img" aria-label="Christmas Tree">
-          🎄
-        </span>
-        <div className="label">All-Time Gifts</div>
-        <strong>{allTimeTotalGifts.toLocaleString()}</strong>
-        <span className="emoji" role="img" aria-label="Gift">
-          🎁
-        </span>
-      </AllTimeTotalBar>
-      <TotalGiftsLineChart
-        data={giftsYearTotals}
+      <WinnerSection
         year={year}
-        winWidth={winWidth}
-        totalGiftsSelectedYear={totalGiftsSelectedYear}
-        onSelectYear={setYear}
-        exactYearSet={exactYearSet}
+        winners={currentYearWinners}
+        winnerDiff={winnerDiff}
+        anyNonOver={anyNonOver}
+        totalGifts={totalGiftsSelectedYear}
+        winnerImageMap={winnerImageMap}
+        onOpenCarousel={openCarouselForYear}
       />
-      {/* Recent winners pills */}
-      <RecentWinners aria-label="Recent winners quick select">
-        {winnersByYear
-          .slice()
-          .sort((a, b) => Number(b.year) - Number(a.year))
-          .slice(0, 5)
-          .map((y) => {
-            const totalForYear = giftsTotalMap[y.year];
-            return (
-              <WinnerPill
-                key={y.year + (y.winners[0] ? y.winners[0].person : '')}
-                onClick={() => setYear(y.year)}
-                className={year === y.year ? 'active' : ''}
-                title={`Set year to ${y.year}`}
-                aria-pressed={year === y.year}
-              >
-                <span className="pill-year">{y.year}</span>
-                {y.winners.length > 0 ? (
-                  <>
-                    <span className="pill-person">{y.winners[0].person}</span>
-                    {y.winners[0].guess != null && (
-                      <span className="pill-guess">{y.winners[0].guess}</span>
-                    )}
-                    {typeof totalForYear === 'number' && (
-                      <span className="pill-total" aria-label="Total gifts">
-                        • {totalForYear}
-                      </span>
-                    )}
-                    {y.winners.length > 1 && (
-                      <span className="pill-person" style={{ opacity: 0.7 }}>
-                        +{y.winners.length - 1}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span className="pill-person" style={{ opacity: 0.6 }}>
-                    TBD
-                  </span>
-                )}
-              </WinnerPill>
-            );
-          })}
-      </RecentWinners>
-      <GroupWrapper>
-        <YearNav style={{ margin: '0.5rem 0 0.75rem' }}>
-          <YearArrow onClick={() => prevYear && setYear(prevYear)} disabled={!prevYear}>
-            ‹
-          </YearArrow>
-          <YearSelectWrap>
-            <Select value={year} onChange={(e) => setYear(e.target.value)} aria-label="Select Year">
+      <section className="home-section" id="contest-results" aria-labelledby="results-heading">
+        <div className="section-header">
+          <div>
+            <h2 className="section-heading" id="results-heading">
+              Contest results
+            </h2>
+            <p className="section-intro">Browse the guesses and gift totals from each Christmas.</p>
+          </div>
+          <YearNav>
+            <label htmlFor="contest-year">Year</label>
+            <YearArrow
+              onClick={() => prevYear && setYear(prevYear)}
+              disabled={!prevYear}
+              aria-label="Previous year"
+            >
+              Prev
+            </YearArrow>
+            <Select
+              id="contest-year"
+              value={year ?? ''}
+              onChange={(e) => setYear(e.target.value)}
+              aria-label="Select year"
+            >
               {allYears.map((y) => (
                 <option key={y} value={y}>
                   {y}
                 </option>
               ))}
             </Select>
-          </YearSelectWrap>
-          <YearArrow onClick={() => nextYear && setYear(nextYear)} disabled={!nextYear}>
-            ›
-          </YearArrow>
-        </YearNav>
+            <YearArrow
+              onClick={() => nextYear && setYear(nextYear)}
+              disabled={!nextYear}
+              aria-label="Next year"
+            >
+              Next
+            </YearArrow>
+          </YearNav>
+        </div>
+        <RecentWinners role="group" aria-label="Recent contest winners">
+          {winnersByYear
+            .slice()
+            .reverse()
+            .slice(0, 5)
+            .map(({ year: recentYear, winners }) => {
+              const [winner, ...otherWinners] = winners;
+              return (
+                <WinnerPill
+                  key={recentYear}
+                  onClick={() => setYear(recentYear)}
+                  aria-pressed={year === recentYear}
+                >
+                  <span className="pill-year">{recentYear}</span>
+                  <span className="pill-person">
+                    {winner.person}
+                    {otherWinners.length > 0 && ` + ${otherWinners.length}`}
+                  </span>
+                </WinnerPill>
+              );
+            })}
+        </RecentWinners>
         <YearGrid>
-          <WinnerSection
-            year={year}
-            winners={currentYearWinners}
+          <YearLeaderboard
+            sortedPersonYear={sortedPersonYear}
             winnerDiff={winnerDiff}
             anyNonOver={anyNonOver}
-            winnerImageMap={winnerImageMap}
-            onOpenCarousel={openCarouselForYear}
+            year={year}
           />
           <YearStats
             totalGifts={totalGiftsSelectedYear}
@@ -295,12 +280,6 @@ function App() {
             winnerDiff={winnerDiff}
             anyNonOver={anyNonOver}
             yearAgg={yearAgg}
-            year={year}
-          />
-          <YearLeaderboard
-            sortedPersonYear={sortedPersonYear}
-            winnerDiff={winnerDiff}
-            anyNonOver={anyNonOver}
             year={year}
           />
           <YearBarChart
@@ -312,61 +291,74 @@ function App() {
             winWidth={winWidth}
           />
         </YearGrid>
-      </GroupWrapper>
-      <GroupWrapper>
-        <OverallWinners winnersByYear={winnersByYear} overallWinCounts={overallWinCounts} />
-        <BestGuessers bestGuessers={bestGuessers} />
-        <AverageRankLeaderboard averageRanks={averageRanks} />
-        <AllTimeMeta meta={allTimeMeta} />
-      </GroupWrapper>
-      {/* Added yearly winners summary table */}
-      <GroupWrapper>
-        <Card style={{ width: '100%' }}>
-          <CardTitle>Yearly Winners Summary</CardTitle>
-          <TableScroll $maxHeight={420}>
-            <Table>
-              <thead>
-                <tr>
-                  <th className="table-num" style={{ textAlign: 'right' }}>
-                    Year
-                  </th>
-                  <th className="table-person">Winner</th>
-                  <th className="table-num">Total Gifts</th>
-                  <th className="table-num">Guess</th>
-                </tr>
-              </thead>
-              <tbody>
-                {winnerSummaryRows.map((r, idx) => (
-                  <tr key={idx}>
-                    <td className="table-num" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      {r.year}
-                    </td>
-                    <td className="table-person">{r.person}</td>
-                    <td className="table-num">{r.total?.toLocaleString?.() ?? '-'}</td>
-                    <td className="table-num">{r.guess != null ? r.guess : '-'}</td>
-                  </tr>
-                ))}
-                {!winnerSummaryRows.length && (
-                  <tr>
-                    <td className="table-text" colSpan={4} style={{ padding: '6px', opacity: 0.6 }}>
-                      No winners yet.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </Table>
-          </TableScroll>
-        </Card>
-      </GroupWrapper>
-      <Footer>
-        <div style={{ margin: '0 0 0.75rem', display: 'flex', justifyContent: 'center' }}>
-          <HomeLink to="/winner-images" aria-label="View Winner Images Gallery">
-            <span className="emoji">🖼️</span> Winner Images
-          </HomeLink>
+      </section>
+      <section className="home-section" id="records" aria-labelledby="records-heading">
+        <div className="section-header">
+          <h2 className="section-heading" id="records-heading">
+            All-time records
+          </h2>
+          <p className="record-summary">
+            <strong>{allTimeTotalGifts.toLocaleString()}</strong> gifts since {allYears[0]}
+          </p>
         </div>
-        Data visualizations generated with Recharts. CSV parsed client-side. &copy;{' '}
-        {new Date().getFullYear()} Malos Family.
-      </Footer>
+        <TotalGiftsLineChart
+          data={giftsYearTotals}
+          year={year}
+          winWidth={winWidth}
+          onSelectYear={showChartYear}
+          exactYearSet={exactYearSet}
+        />
+        <GroupWrapper className="record-grid">
+          <OverallWinners winnersByYear={winnersByYear} overallWinCounts={overallWinCounts} />
+          <Card>
+            <CardTitle>Winners by year</CardTitle>
+            <TableScroll $maxHeight={420}>
+              <Table>
+                <thead>
+                  <tr>
+                    <th className="table-num" style={{ textAlign: 'right' }}>
+                      Year
+                    </th>
+                    <th className="table-person">Winner</th>
+                    <th className="table-num">Total Gifts</th>
+                    <th className="table-num">Guess</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {winnerSummaryRows.map((r) => (
+                    <tr key={`${r.year}-${r.person}`}>
+                      <td className="table-num" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                        {r.year}
+                      </td>
+                      <td className="table-person">
+                        <Link to={`/profile/${encodeURIComponent(r.person)}`}>{r.person}</Link>
+                      </td>
+                      <td className="table-num">{r.total?.toLocaleString?.() ?? '-'}</td>
+                      <td className="table-num">{r.guess != null ? r.guess : '-'}</td>
+                    </tr>
+                  ))}
+                  {!winnerSummaryRows.length && (
+                    <tr>
+                      <td
+                        className="table-text"
+                        colSpan={4}
+                        style={{ padding: '6px', opacity: 0.6 }}
+                      >
+                        No winners yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </Table>
+            </TableScroll>
+          </Card>
+          <BestGuessers bestGuessers={bestGuessers} />
+          <AverageRankLeaderboard averageRanks={averageRanks} />
+          <div className="wide">
+            <AllTimeMeta meta={allTimeMeta} />
+          </div>
+        </GroupWrapper>
+      </section>
       {showCarousel && (
         <WinnerCarousel
           year={carouselYear}

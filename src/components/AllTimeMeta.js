@@ -54,7 +54,7 @@ export default function AllTimeMeta({ meta }) {
       : '—';
   return (
     <Card>
-      <CardTitle>All-Time Extra Stats ✨</CardTitle>
+      <CardTitle>Contest milestones</CardTitle>
       <StatBoxGrid>
         <StatBox>
           <StatLabel>Spot-On Wins</StatLabel>
@@ -70,9 +70,7 @@ export default function AllTimeMeta({ meta }) {
           <StatLabel>Longest Streak</StatLabel>
           <StatValue>
             {longestStreak || '—'}
-            {longestStreak > 1 && (
-              <span style={{ fontSize: '0.55rem', fontWeight: 600 }}> yrs</span>
-            )}
+            {longestStreak > 1 && <span className="stat-suffix">years</span>}
           </StatValue>
           <StatMeta>
             {longestStreaks.length
@@ -83,10 +81,10 @@ export default function AllTimeMeta({ meta }) {
           </StatMeta>
         </StatBox>
         <StatBox>
-          <StatLabel>Worst Diff</StatLabel>
+          <StatLabel>Biggest miss</StatLabel>
           <StatValue>
             {worstDiff || '—'}
-            {worstDiff > 0 && <span style={{ fontSize: '0.55rem', fontWeight: 600 }}> off</span>}
+            {worstDiff > 0 && <span className="stat-suffix">off</span>}
           </StatValue>
           <StatMeta>{formatPeopleYears(worstGuesses)}</StatMeta>
         </StatBox>

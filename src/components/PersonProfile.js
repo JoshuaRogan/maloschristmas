@@ -13,7 +13,6 @@ import {
   StatLabel,
   StatValue,
   StatMeta,
-  Footer,
   Loading,
   Select,
   RankBadge,
@@ -467,112 +466,70 @@ export default function PersonProfile() {
 
   return (
     <Wrapper>
-      <div style={{ margin: '0 0 0.5rem' }}>
-        <HomeLink to="/" aria-label="Return to Home">
-          <span className="emoji">🏠</span> Home
-        </HomeLink>
-      </div>
-      <Title>{person} Profile</Title>
-      <GroupWrapper>
-        <Card>
-          <CardTitle>Choose Person</CardTitle>
-          <div
-            style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', flexWrap: 'wrap' }}
-          >
-            <Select
-              value={person}
-              onChange={(e) => {
-                const val = e.target.value;
-                setPerson(val);
-                navigate(`/profile/${encodeURIComponent(val)}`, { replace: true });
-              }}
-              aria-label="Select Person"
-            >
-              {allPeople.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </Select>
-            {winsYears.length > 0 && (
-              <div
-                style={{
-                  display: 'flex',
-                  gap: '0.5rem',
-                  flexWrap: 'wrap',
-                  maxWidth: '540px',
-                  alignItems: 'flex-start',
-                }}
-                aria-label="Winning year images"
-              >
+      <div className="profile-intro">
+        <div>
+          <span className="section-kicker">Contest profile</span>
+          <h1 className="page-heading">{person}</h1>
+        </div>
+        <div className="profile-actions">
+          {winsYears.some((year) => winnerImageMap[year]) && (
+            <div className="profile-winning-photos">
+              <h2>Winning photos</h2>
+              <div className="profile-wins">
                 {winsYears
                   .slice()
-                  .sort((a, b) => b.localeCompare(a))
-                  .map((yr) => {
-                    const src = winnerImageMap[yr];
+                  .reverse()
+                  .map((year) => {
+                    const src = winnerImageMap[year];
                     if (!src) return null;
-                    const imgUrl = buildImageUrl(src, { w: 90, h: 70, fit: 'cover', q: 60 });
+
                     return (
                       <button
-                        key={yr}
+                        type="button"
+                        key={year}
+                        className="profile-photo"
+                        aria-label={`Open ${year} winner photo`}
                         onClick={() => {
-                          setCarouselYear(yr);
+                          setCarouselYear(year);
                           setShowCarousel(true);
                         }}
-                        style={{
-                          position: 'relative',
-                          width: 90,
-                          height: 70,
-                          borderRadius: 10,
-                          overflow: 'hidden',
-                          border: '1px solid rgba(255,255,255,0.25)',
-                          boxShadow: '0 3px 8px -3px rgba(0,0,0,0.6)',
-                          background: '#0f2e1d',
-                          flex: '0 0 auto',
-                          padding: 0,
-                          cursor: 'pointer',
-                        }}
-                        title={`Winner ${yr} (click to view larger)`}
-                        aria-label={`Winner ${yr} photo (open fullscreen)`}
                       >
                         <img
-                          src={imgUrl}
-                          alt={`Winner ${yr}`}
+                          src={buildImageUrl(src, { w: 240, fit: 'contain' })}
+                          alt=""
                           loading="lazy"
-                          style={{
-                            width: '100%',
-                            height: '100%',
-                            objectFit: 'cover',
-                            display: 'block',
-                          }}
                         />
-                        <div
-                          style={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            padding: '2px 4px 3px',
-                            background: 'linear-gradient(to top, rgba(0,0,0,0.65), rgba(0,0,0,0))',
-                            fontSize: '0.55rem',
-                            fontWeight: 600,
-                            letterSpacing: '0.8px',
-                            textAlign: 'center',
-                          }}
-                        >
-                          {yr}
-                        </div>
+                        <span>{year}</span>
                       </button>
                     );
                   })}
               </div>
-            )}
+            </div>
+          )}
+          <div className="profile-controls">
+            <label htmlFor="profile-person">Choose a player</label>
+            <Select
+              id="profile-person"
+              value={person}
+              onChange={(event) => {
+                const name = event.target.value;
+                setPerson(name);
+                navigate(`/profile/${encodeURIComponent(name)}`, { replace: true });
+              }}
+            >
+              {allPeople.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </Select>
           </div>
-        </Card>
+        </div>
+      </div>
+      <GroupWrapper>
         <Card>
-          <CardTitle>Summary Stats</CardTitle>
-          <StatBoxGrid>
-            {/* Wins moved to first position */}
+          <CardTitle>Contest stats</CardTitle>
+          <StatBoxGrid className="profile-stats">
             <StatBox>
               {personWinRank && (
                 <RankBadge
@@ -597,7 +554,7 @@ export default function PersonProfile() {
                   #{personYearsPlayedRank}
                 </RankBadge>
               )}
-              <StatLabel>Years Played</StatLabel>
+              <StatLabel>Years played</StatLabel>
               <StatValue>{stats.participationYears}</StatValue>
             </StatBox>
             <StatBox>
@@ -610,7 +567,7 @@ export default function PersonProfile() {
                   #{personAvgAbsDiffRank}
                 </RankBadge>
               )}
-              <StatLabel>Avg Abs Diff</StatLabel>
+              <StatLabel>Average miss</StatLabel>
               <StatValue>{stats.avgAbsDiff.toFixed(1)}</StatValue>
               <StatMeta>Median {stats.medianAbsDiff.toFixed(1)}</StatMeta>
             </StatBox>
@@ -624,7 +581,7 @@ export default function PersonProfile() {
                   #{personAvgRankRank}
                 </RankBadge>
               )}
-              <StatLabel>Average Rank</StatLabel>
+              <StatLabel>Average rank</StatLabel>
               <StatValue>{personAvgRank == null ? '—' : personAvgRank.toFixed(1)}</StatValue>
               <StatMeta>
                 {personAvgRank == null ? '—' : `Across ${stats.participationYears} yrs`}
@@ -648,7 +605,7 @@ export default function PersonProfile() {
                   #{personSpotOnRank}
                 </RankBadge>
               )}
-              <StatLabel>Spot On</StatLabel>
+              <StatLabel>Exact guesses</StatLabel>
               <StatValue>{stats.spotOn}</StatValue>
               <StatMeta>{spotOnYears.join(', ') || '—'}</StatMeta>
             </StatBox>
@@ -662,7 +619,7 @@ export default function PersonProfile() {
                   #{personBestDiffRank}
                 </RankBadge>
               )}
-              <StatLabel>Best Diff</StatLabel>
+              <StatLabel>Closest guess</StatLabel>
               <StatValue>{stats.bestDiff == null ? '—' : stats.bestDiff}</StatValue>
             </StatBox>
             <StatBox>
@@ -675,7 +632,7 @@ export default function PersonProfile() {
                   #{personWorstDiffRank}
                 </RankBadge>
               )}
-              <StatLabel>Worst Diff</StatLabel>
+              <StatLabel>Furthest guess</StatLabel>
               <StatValue>{stats.worstDiff == null ? '—' : stats.worstDiff}</StatValue>
             </StatBox>
             <StatBox>
@@ -692,36 +649,57 @@ export default function PersonProfile() {
                   #{personBiggestContributionRank}
                 </RankBadge>
               )}
-              <StatLabel>Biggest Single Year Gift</StatLabel>
+              <StatLabel>Most gifts in a year</StatLabel>
               <StatValue>{stats.biggestContribution}</StatValue>
             </StatBox>
           </StatBoxGrid>
         </Card>
         <Card style={{ minHeight: 360 }}>
-          <CardTitle>Guess History</CardTitle>
+          <CardTitle>Guess history</CardTitle>
           <div style={{ width: '100%', height: 300 }}>
             <ResponsiveContainer>
               <LineChart data={chartData} margin={{ top: 10, right: 20, bottom: 5, left: 0 }}>
-                <XAxis dataKey="year" interval={0} angle={-35} textAnchor="end" height={60} />
-                <YAxis />
+                <XAxis
+                  dataKey="year"
+                  minTickGap={16}
+                  angle={-30}
+                  textAnchor="end"
+                  height={50}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'var(--muted)', fontSize: 12 }}
+                />
+                <YAxis
+                  width={38}
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'var(--muted)', fontSize: 12 }}
+                />
                 <Tooltip formatter={(v, name) => [v, name]} />
                 <Legend verticalAlign="top" height={36} />
-                <ReferenceLine y={0} stroke="#666" />
+                <ReferenceLine y={0} stroke="var(--line)" />
                 <Line
                   type="monotone"
                   dataKey="Total"
-                  stroke="#ffcf4d"
+                  stroke="var(--wine)"
                   strokeWidth={2}
                   dot={false}
+                  isAnimationActive={false}
                 />
-                <Line type="monotone" dataKey="Guess" stroke="#2b9348" strokeWidth={2} />
+                <Line
+                  type="monotone"
+                  dataKey="Guess"
+                  stroke="var(--green)"
+                  strokeWidth={2}
+                  isAnimationActive={false}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </Card>
         <Card>
-          <CardTitle>Year Breakdown</CardTitle>
-          <TableScroll $maxHeight={420}>
+          <CardTitle>Year-by-year results</CardTitle>
+          <TableScroll $maxHeight={420} tabIndex={0} aria-label="Year-by-year results table">
             <Table className="profile-table">
               <thead>
                 <tr>
@@ -763,11 +741,6 @@ export default function PersonProfile() {
           </TableScroll>
         </Card>
       </GroupWrapper>
-      <Footer>
-        <HomeLink to="/" aria-label="Return to Home">
-          <span className="emoji">🏠</span> Home
-        </HomeLink>
-      </Footer>
       {showCarousel && (
         <WinnerCarousel
           year={carouselYear}

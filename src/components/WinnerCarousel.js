@@ -27,18 +27,12 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
 
   const current = images[index];
   const [loaded, setLoaded] = useState({});
+  const [failed, setFailed] = useState({});
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const activeThumbnailRef = useRef(null);
   const markLoaded = useCallback((y) => {
     setLoaded((l) => (l[y] ? l : { ...l, [y]: true }));
-  }, []);
-
-  // Inject spinner keyframes once
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (document.getElementById('carousel-spinner-style')) return;
-    const el = document.createElement('style');
-    el.id = 'carousel-spinner-style';
-    el.textContent = `@keyframes carouselSpin{to{transform:rotate(360deg)}}`;
-    document.head.appendChild(el);
   }, []);
 
   const mainImage = useMemo(() => {
@@ -135,6 +129,23 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowLeft') goPrev();
       else if (e.key === 'ArrowRight') goNext();
+      else if (e.key === 'Tab') {
+        const buttons = Array.from(
+          dialogRef.current?.querySelectorAll('button:not(:disabled)') ?? [],
+        );
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (!dialogRef.current?.contains(document.activeElement)) {
+          e.preventDefault();
+          first?.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -142,11 +153,18 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
 
   useEffect(() => {
     const prev = document.body.style.overflow;
+    const opener = document.activeElement;
     document.body.style.overflow = 'hidden';
+    closeButtonRef.current?.focus();
     return () => {
       document.body.style.overflow = prev;
+      opener?.focus();
     };
   }, []);
+
+  useEffect(() => {
+    activeThumbnailRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [index]);
 
   // Preload adjacent (high priority relative to others)
   useEffect(() => {
@@ -158,146 +176,86 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
       img.decoding = 'async';
       img.onload = () => markLoaded(t.year);
       img.src = buildImageUrl(t.src, { w: 1200, fit: 'contain', q: 75 });
-      if (img.complete) markLoaded(t.year);
+      if (img.complete && img.naturalWidth) markLoaded(t.year);
     });
   }, [index, images, loaded, markLoaded]);
-
-  // Idle queue preload of remaining images for instant later navigation
-  useEffect(() => {
-    if (!images.length) return;
-    let cancelled = false;
-    const remaining = images.map((i) => i).filter((i) => !loaded[i.year]);
-    const loadNext = () => {
-      if (cancelled) return;
-      const next = remaining.shift();
-      if (!next) return;
-      if (loaded[next.year]) {
-        loadNext();
-        return;
-      }
-      const im = new Image();
-      im.decoding = 'async';
-      im.onload = () => {
-        markLoaded(next.year);
-        // Chain the next when idle again
-        schedule();
-      };
-      im.src = buildImageUrl(next.src, { w: 1200, fit: 'contain', q: 75 });
-      if (im.complete) {
-        markLoaded(next.year);
-        schedule();
-      }
-    };
-    const schedule = () => {
-      if (cancelled) return;
-      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-        window.requestIdleCallback(() => loadNext(), { timeout: 2000 });
-      } else {
-        setTimeout(loadNext, 200);
-      }
-    };
-    schedule();
-    return () => {
-      cancelled = true;
-    };
-  }, [images, loaded, markLoaded]);
 
   if (!images.length) return null;
 
   return (
     <CarouselOverlay
+      ref={dialogRef}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Winner photos carousel"
     >
       <CarouselContent onClick={(e) => e.stopPropagation()}>
+        <div className="carousel-toolbar">
+          <CarouselYear aria-live="polite">{current.year}</CarouselYear>
+          <div className="carousel-actions">
+            <CarouselNavButton
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous photo"
+              disabled={index === 0}
+            >
+              Prev
+            </CarouselNavButton>
+            <CarouselNavButton
+              type="button"
+              onClick={goNext}
+              aria-label="Next photo"
+              disabled={index === images.length - 1}
+            >
+              Next
+            </CarouselNavButton>
+            <CarouselCloseButton
+              type="button"
+              onClick={onClose}
+              ref={closeButtonRef}
+              aria-label="Close carousel"
+            >
+              Close
+            </CarouselCloseButton>
+          </div>
+        </div>
         <CarouselImageWrap
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          // we listen global pointerup via capture on element
           onPointerUp={onPointerUp}
         >
-          {index > 0 && (
-            <CarouselNavButton
-              style={{ left: '12px', zIndex: 10000 }}
-              onClick={goPrev}
-              aria-label="Previous photo"
-            >
-              ‹
-            </CarouselNavButton>
+          {failed[current.year] ? (
+            <p className="carousel-feedback" role="status">
+              The photo for {current.year} couldn’t load.
+            </p>
+          ) : (
+            mainImage && (
+              <>
+                <img
+                  key={current.year}
+                  src={mainImage.url}
+                  srcSet={mainImage.srcSet}
+                  sizes={mainImage.sizes}
+                  alt={`Winner ${current.year}`}
+                  loading="eager"
+                  decoding="async"
+                  onLoad={() => markLoaded(current.year)}
+                  onError={() => setFailed((status) => ({ ...status, [current.year]: true }))}
+                />
+                {!loaded[current.year] && (
+                  <p className="carousel-feedback" role="status">
+                    Loading photo…
+                  </p>
+                )}
+              </>
+            )
           )}
-          {index < images.length - 1 && (
-            <CarouselNavButton
-              style={{ right: '12px', zIndex: 10000 }}
-              onClick={goNext}
-              aria-label="Next photo"
-            >
-              ›
-            </CarouselNavButton>
-          )}
-          {mainImage && (
-            <>
-              <img
-                src={mainImage.url}
-                srcSet={mainImage.srcSet}
-                sizes={mainImage.sizes}
-                alt={`Winner ${current.year}`}
-                loading="eager"
-                decoding="async"
-                onLoad={() => markLoaded(current.year)}
-                style={{
-                  maxWidth: '100%',
-                  height: 'auto',
-                  willChange: 'opacity',
-                  opacity: loaded[current.year] ? 1 : 0,
-                  transition: 'opacity .25s ease',
-                }}
-              />
-              {!loaded[current.year] && (
-                <div
-                  aria-hidden
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: 'rgba(0,0,0,0.15)',
-                    backdropFilter: 'blur(2px)',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 44,
-                      height: 44,
-                      border: '4px solid rgba(255,255,255,0.25)',
-                      borderTop: '4px solid #ffce3a',
-                      borderRadius: '50%',
-                      animation: 'carouselSpin .8s linear infinite',
-                    }}
-                  />
-                </div>
-              )}
-            </>
-          )}
-          <CarouselYear aria-live="polite">{current.year}</CarouselYear>
-          <CarouselCloseButton onClick={onClose} aria-label="Close carousel">
-            ×
-          </CarouselCloseButton>
         </CarouselImageWrap>
-        <div
-          style={{
-            display: 'flex',
-            gap: 6,
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            maxWidth: '100%',
-          }}
-        >
+        <div className="carousel-thumbnails" role="group" aria-label="Winner photo thumbnails">
           {images.map((img, i) => {
             const thumb = {
               src: buildImageUrl(img.src, { w: 96, h: 96, fit: 'cover', q: 60 }),
@@ -306,40 +264,27 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
             };
             return (
               <button
+                type="button"
                 key={img.year}
+                className="carousel-thumbnail"
+                ref={i === index ? activeThumbnailRef : undefined}
                 onClick={() => setIndex(i)}
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: 10,
-                  overflow: 'hidden',
-                  border: i === index ? '2px solid #ffce3a' : '1px solid rgba(255,255,255,0.25)',
-                  padding: 0,
-                  cursor: 'pointer',
-                  background: '#0d2d1d',
-                }}
                 aria-label={`Jump to ${img.year}`}
+                aria-pressed={i === index}
               >
                 <img
                   src={thumb.src}
                   srcSet={thumb.srcSet}
                   sizes={thumb.sizes}
-                  alt={img.year}
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    filter: i === index ? 'none' : 'brightness(.6)',
-                    transition: 'filter .2s',
-                  }}
+                  alt=""
                   loading="lazy"
                   decoding="async"
                 />
+                <span aria-hidden="true">{img.year}</span>
               </button>
             );
           })}
         </div>
-        <div style={{ fontSize: '.6rem', opacity: 0.6 }}>Use arrow keys • ESC to close</div>
       </CarouselContent>
     </CarouselOverlay>
   );

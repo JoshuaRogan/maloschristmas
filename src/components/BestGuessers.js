@@ -65,47 +65,37 @@ export default function BestGuessers({ bestGuessers }) {
     return arr;
   }, [bestGuessers, sort, sortConfig]);
 
-  const arrowFor = (key) => (sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '');
-
-  const Header = ({ label, keyName }) => (
+  const header = (label, keyName) => (
     <th
-      onClick={() => handleSort(keyName)}
-      style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}
-      aria-sort={sort.key === keyName ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-      role="columnheader"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleSort(keyName);
-        }
-      }}
+      className="sortable-column"
+      aria-sort={
+        sort.key === keyName ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+      }
     >
-      {label}
-      {arrowFor(keyName)}
+      <button type="button" onClick={() => handleSort(keyName)}>
+        {label}
+      </button>
     </th>
   );
 
   return (
     <Card style={{ margin: 0 }}>
-      <CardTitle>Best Guesser Index (All Years)</CardTitle>
+      <CardTitle>Best guesser index</CardTitle>
       <Stat>
         <strong>Index</strong> = Accuracy × Participation
       </Stat>
-      <div style={{ fontSize: '.6rem', opacity: 0.65, marginTop: 4 }}>
-        Participation needs 6+ years (capped at 10). Accuracy ignores over/under rule.
-      </div>
-      <TableScroll>
+      <Stat>Players qualify after six years. Participation is capped at ten years.</Stat>
+      <TableScroll tabIndex={0} aria-label="Best guesser index table">
         <Table>
           <thead>
             <tr>
               <th className="table-rank">#</th>
-              <Header label="Person" keyName="person" />
-              <Header label="Index" keyName="index" />
-              <Header label="Acc%" keyName="accuracy" />
-              <Header label="Avg Err" keyName="avgErr" />
-              <Header label="Median Err" keyName="medianErr" />
-              <Header label="Years" keyName="years" />
+              {header('Person', 'person')}
+              {header('Index', 'index')}
+              {header('Accuracy', 'accuracy')}
+              {header('Avg. miss', 'avgErr')}
+              {header('Median miss', 'medianErr')}
+              {header('Years', 'years')}
             </tr>
           </thead>
           <tbody>

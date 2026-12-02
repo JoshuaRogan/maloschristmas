@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { Card, CardTitle, TableScroll, Table } from './styled';
+import { Card, CardTitle, TableScroll, Table, Stat } from './styled';
 import { Link } from 'react-router-dom';
 
 export default function AverageRankLeaderboard({ averageRanks }) {
@@ -60,43 +60,34 @@ export default function AverageRankLeaderboard({ averageRanks }) {
     return map;
   }, [sorted]);
 
-  const arrowFor = (key) => (sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '');
-  const Header = ({ label, keyName }) => (
+  const header = (label, keyName) => (
     <th
-      onClick={() => handleSort(keyName)}
-      style={{ cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}
-      aria-sort={sort.key === keyName ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleSort(keyName);
-        }
-      }}
+      className="sortable-column"
+      aria-sort={
+        sort.key === keyName ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+      }
     >
-      {label}
-      {arrowFor(keyName)}
+      <button type="button" onClick={() => handleSort(keyName)}>
+        {label}
+      </button>
     </th>
   );
 
   return (
     <Card style={{ margin: 0 }}>
-      <CardTitle>Average Rank (All Years)</CardTitle>
-      <div style={{ fontSize: '.6rem', opacity: 0.65, marginTop: 4 }}>
-        Lower is better. Includes only years with a guess. Uses closest-without-going-over rule for
-        per-year order. Requires {MIN_YEARS}+ years.
-      </div>
-      <TableScroll>
+      <CardTitle>Average rank</CardTitle>
+      <Stat>Lower is better. Players qualify after {MIN_YEARS} years with a guess.</Stat>
+      <TableScroll tabIndex={0} aria-label="Average rank table">
         <Table>
           <thead>
             <tr>
               <th className="table-rank">#</th>
-              <Header label="Person" keyName="person" />
-              <Header label="Avg Rank" keyName="avgRank" />
-              <Header label="Median" keyName="medianRank" />
-              <Header label="Best" keyName="bestRank" />
-              <Header label="Worst" keyName="worstRank" />
-              <Header label="Years" keyName="years" />
+              {header('Person', 'person')}
+              {header('Avg. rank', 'avgRank')}
+              {header('Median', 'medianRank')}
+              {header('Best', 'bestRank')}
+              {header('Worst', 'worstRank')}
+              {header('Years', 'years')}
             </tr>
           </thead>
           <tbody>

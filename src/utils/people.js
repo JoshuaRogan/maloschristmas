@@ -28,7 +28,7 @@ export function matchPersonByParam(allPeople, param) {
 // Example: ["Josh", "Joshua"] would cause gifts attributed to either name to be summed
 // and displayed on both Josh and Joshua profiles.
 export const GIFT_ALIAS_GROUPS = [
-  ["devan", "kyle"],
+  ['devan', 'kyle'],
   ['jack', 'lisa'],
   ['mary', 'vinnie'],
   ['debbie', 'john'],
