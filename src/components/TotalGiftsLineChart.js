@@ -38,9 +38,14 @@ export default function TotalGiftsLineChart({ data, year, winWidth, onSelectYear
   };
 
   return (
-    <Card>
+    <Card
+      as="section"
+      id="gift-history"
+      className="gift-history"
+      aria-labelledby="gift-history-heading"
+    >
       <div className="chart-heading">
-        <CardTitle>Gifts by year</CardTitle>
+        <CardTitle id="gift-history-heading">Total gifts over the years</CardTitle>
         <span className="chart-note">
           <i className="chart-key exact" />
           Exact winning guess

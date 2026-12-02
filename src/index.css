@@ -211,6 +211,10 @@ a {
 .home-section {
   margin-top: clamp(2.5rem, 6vw, 4.5rem);
 }
+
+.gift-history {
+  margin-top: 1rem;
+}
 .section-kicker {
   display: block;
   margin-bottom: 0.45rem;

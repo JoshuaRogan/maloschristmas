@@ -207,6 +207,13 @@ function App() {
         winnerImageMap={winnerImageMap}
         onOpenCarousel={openCarouselForYear}
       />
+      <TotalGiftsLineChart
+        data={giftsYearTotals}
+        year={year}
+        winWidth={winWidth}
+        onSelectYear={showChartYear}
+        exactYearSet={exactYearSet}
+      />
       <section className="home-section" id="contest-results" aria-labelledby="results-heading">
         <div className="section-header">
           <div>
@@ -301,13 +308,6 @@ function App() {
             <strong>{allTimeTotalGifts.toLocaleString()}</strong> gifts since {allYears[0]}
           </p>
         </div>
-        <TotalGiftsLineChart
-          data={giftsYearTotals}
-          year={year}
-          winWidth={winWidth}
-          onSelectYear={showChartYear}
-          exactYearSet={exactYearSet}
-        />
         <GroupWrapper className="record-grid">
           <OverallWinners winnersByYear={winnersByYear} overallWinCounts={overallWinCounts} />
           <Card>
