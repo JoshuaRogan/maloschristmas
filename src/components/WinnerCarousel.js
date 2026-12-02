@@ -9,12 +9,54 @@ import {
 } from './styled';
 import { buildImageUrl, buildSrcSet } from '../utils/images';
 
+const fullImageOptions = { w: 1200, fit: 'contain', q: 75 };
+const fullImageSizes = '(max-width: 992px) calc(100vw - 32px), 960px';
+
+function CarouselPhoto({ photo }) {
+  const [status, setStatus] = useState('loading');
+
+  async function showDecodedPhoto(event) {
+    const image = event.currentTarget;
+    await image.decode().catch(() => {});
+    if (image.isConnected && image.complete && image.naturalWidth) {
+      setStatus('ready');
+    }
+  }
+
+  return (
+    <div className="carousel-photo" data-status={status}>
+      <img className="carousel-preview" src={photo.preview} alt="" aria-hidden="true" />
+      <img
+        className="carousel-full-photo"
+        sizes={fullImageSizes}
+        srcSet={photo.srcSet}
+        src={photo.src}
+        alt={`Winner ${photo.year}`}
+        aria-hidden={status !== 'ready'}
+        decoding="async"
+        onLoad={showDecodedPhoto}
+        onError={() => setStatus('failed')}
+      />
+      {status !== 'ready' && (
+        <p className="carousel-feedback" role="status">
+          {status === 'failed' ? `The photo for ${photo.year} couldn’t load.` : 'Loading photo…'}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
   const images = useMemo(
     () =>
       Object.entries(winnerImageMap)
         .filter(([, src]) => !!src)
-        .map(([y, src]) => ({ year: y, src }))
+        .map(([year, src]) => ({
+          year,
+          src: buildImageUrl(src, fullImageOptions),
+          srcSet: buildSrcSet(src, [400, 640, 800, 1000, 1200], fullImageOptions),
+          preview: buildImageUrl(src, { w: 128, fit: 'contain', q: 55 }),
+        }))
         .sort((a, b) => b.year.localeCompare(a.year)),
     [winnerImageMap],
   );
@@ -26,24 +68,9 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
   }, [initialIndex]);
 
   const current = images[index];
-  const [loaded, setLoaded] = useState({});
-  const [failed, setFailed] = useState({});
   const dialogRef = useRef(null);
   const closeButtonRef = useRef(null);
   const activeThumbnailRef = useRef(null);
-  const markLoaded = useCallback((y) => {
-    setLoaded((l) => (l[y] ? l : { ...l, [y]: true }));
-  }, []);
-
-  const mainImage = useMemo(() => {
-    if (!current) return null;
-    const base = { w: 1200, fit: 'contain', q: 75 };
-    return {
-      url: buildImageUrl(current.src, base),
-      srcSet: buildSrcSet(current.src, [400, 640, 800, 1000, 1200], base),
-      sizes: '(max-width: 900px) 90vw, 1100px',
-    };
-  }, [current]);
 
   const goPrev = useCallback(() => setIndex((i) => (i > 0 ? i - 1 : i)), []);
   const goNext = useCallback(
@@ -176,19 +203,17 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
     }
   }, [index]);
 
-  // Preload adjacent (high priority relative to others)
+  // Warm the same responsive sources used when these photos are selected.
   useEffect(() => {
-    if (!images.length) return;
-    const targets = [images[index - 1], images[index + 1]].filter(Boolean);
-    targets.forEach((t) => {
-      if (loaded[t.year]) return;
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => markLoaded(t.year);
-      img.src = buildImageUrl(t.src, { w: 1200, fit: 'contain', q: 75 });
-      if (img.complete && img.naturalWidth) markLoaded(t.year);
+    const neighbors = [images[index - 1], images[index + 1]].filter(Boolean);
+    neighbors.forEach((photo) => {
+      const preload = new Image();
+      preload.fetchPriority = 'low';
+      preload.sizes = fullImageSizes;
+      preload.srcset = photo.srcSet;
+      preload.src = photo.src;
     });
-  }, [index, images, loaded, markLoaded]);
+  }, [index, images]);
 
   if (!images.length) return null;
 
@@ -231,6 +256,7 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
           </div>
         </div>
         <CarouselImageWrap
+          className="carousel-image-stage"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
           onTouchEnd={onTouchEnd}
@@ -238,62 +264,23 @@ export default function WinnerCarousel({ year, onClose, winnerImageMap }) {
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
         >
-          {failed[current.year] ? (
-            <p className="carousel-feedback" role="status">
-              The photo for {current.year} couldn’t load.
-            </p>
-          ) : (
-            mainImage && (
-              <>
-                <img
-                  key={current.year}
-                  src={mainImage.url}
-                  srcSet={mainImage.srcSet}
-                  sizes={mainImage.sizes}
-                  alt={`Winner ${current.year}`}
-                  loading="eager"
-                  decoding="async"
-                  onLoad={() => markLoaded(current.year)}
-                  onError={() => setFailed((status) => ({ ...status, [current.year]: true }))}
-                />
-                {!loaded[current.year] && (
-                  <p className="carousel-feedback" role="status">
-                    Loading photo…
-                  </p>
-                )}
-              </>
-            )
-          )}
+          <CarouselPhoto key={current.year} photo={current} />
         </CarouselImageWrap>
         <div className="carousel-thumbnails" role="group" aria-label="Winner photo thumbnails">
-          {images.map((img, i) => {
-            const thumb = {
-              src: buildImageUrl(img.src, { w: 96, h: 96, fit: 'cover', q: 60 }),
-              srcSet: buildSrcSet(img.src, [64, 96, 128], { h: 96, fit: 'cover', q: 55 }),
-              sizes: '96px',
-            };
-            return (
-              <button
-                type="button"
-                key={img.year}
-                className="carousel-thumbnail"
-                ref={i === index ? activeThumbnailRef : undefined}
-                onClick={() => setIndex(i)}
-                aria-label={`Jump to ${img.year}`}
-                aria-pressed={i === index}
-              >
-                <img
-                  src={thumb.src}
-                  srcSet={thumb.srcSet}
-                  sizes={thumb.sizes}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span aria-hidden="true">{img.year}</span>
-              </button>
-            );
-          })}
+          {images.map((img, i) => (
+            <button
+              type="button"
+              key={img.year}
+              className="carousel-thumbnail"
+              ref={i === index ? activeThumbnailRef : undefined}
+              onClick={() => setIndex(i)}
+              aria-label={`Jump to ${img.year}`}
+              aria-pressed={i === index}
+            >
+              <img src={img.preview} alt="" loading="lazy" decoding="async" />
+              <span aria-hidden="true">{img.year}</span>
+            </button>
+          ))}
         </div>
       </CarouselContent>
     </CarouselOverlay>

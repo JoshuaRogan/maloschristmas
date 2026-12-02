@@ -497,26 +497,52 @@ export const CarouselContent = styled.div`
 
 export const CarouselImageWrap = styled.div`
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: min(46svh, 330px);
+  height: min(68svh, calc(100svh - 10.5rem));
+  overflow: hidden;
   border: 1px solid #537064;
   border-radius: 12px;
   background: var(--forest-deep);
   touch-action: pan-y;
 
-  & > img {
-    display: block;
-    max-width: 100%;
-    max-height: 68svh;
+  .carousel-photo,
+  .carousel-photo img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .carousel-photo img {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
+    pointer-events: none;
+  }
+
+  .carousel-preview {
+    filter: blur(12px);
+  }
+
+  .carousel-full-photo {
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .carousel-photo[data-status='ready'] .carousel-full-photo {
+    opacity: 1;
+  }
+
+  .carousel-photo[data-status='ready'] .carousel-preview {
+    visibility: hidden;
+    transition: visibility 0s 180ms;
   }
 
   @media (max-height: 500px) {
-    min-height: min(32svh, 145px);
+    height: max(90px, calc(100svh - 9rem));
+  }
 
-    & > img {
-      max-height: max(90px, calc(100svh - 9rem));
+  @media (prefers-reduced-motion: reduce) {
+    .carousel-full-photo,
+    .carousel-photo[data-status='ready'] .carousel-preview {
+      transition: none;
     }
   }
 `;
