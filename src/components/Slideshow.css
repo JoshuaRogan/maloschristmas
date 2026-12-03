@@ -434,7 +434,12 @@
   font-size: clamp(0.72rem, 1.05vw, 1.3rem);
 }
 
-.tv-recent-chart .tv-recent-value {
+.tv-history-slide .tv-history-chart {
+  padding-right: clamp(1rem, 2.4vw, 2.75rem);
+}
+
+.tv-history-chart .tv-history-value,
+.tv-history-chart .tv-recent-value {
   fill: var(--tv-gold);
   stroke: #132c23;
   stroke-width: 3px;

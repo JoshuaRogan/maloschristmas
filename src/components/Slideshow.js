@@ -180,12 +180,32 @@ function ResultsSlide({ latest, ranking }) {
 
 function HistorySlide({ totals, peak, giftsCount, exactYears }) {
   const first = totals[0].year;
-  const last = totals[totals.length - 1].year;
+  const latest = totals[totals.length - 1];
+
+  function renderLatestTotal({ cx, cy, payload }) {
+    if (payload.year !== latest.year) return null;
+
+    return (
+      <g key={payload.year} className="tv-history-latest">
+        <circle cx={cx} cy={cy} r={6} fill="var(--tv-cream)" stroke="#17392e" strokeWidth={2} />
+        <text
+          className="tv-history-value"
+          x={cx}
+          y={cy}
+          dy={cy < 58 ? '1em' : '-0.44em'}
+          textAnchor="middle"
+        >
+          {formatNumber(latest.total)}
+        </text>
+      </g>
+    );
+  }
+
   return (
     <article className="tv-slide tv-data-slide tv-history-slide">
       <header className="tv-slide-heading">
         <p className="tv-kicker">
-          {first} – {last}
+          {first} – {latest.year}
         </p>
         <h1>Total gifts over the years</h1>
       </header>
@@ -193,7 +213,7 @@ function HistorySlide({ totals, peak, giftsCount, exactYears }) {
         <div
           className="tv-history-chart"
           role="img"
-          aria-label={`Annual gift totals from ${first} to ${last}. The peak was ${peak.total} gifts in ${peak.year}.`}
+          aria-label={`Annual gift totals from ${first} to ${latest.year}. The latest year had ${formatNumber(latest.total)} gifts. The peak was ${formatNumber(peak.total)} gifts in ${peak.year}.`}
         >
           <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
             <AreaChart data={totals} margin={{ left: 2, right: 10, top: 12, bottom: 0 }}>
@@ -219,6 +239,7 @@ function HistorySlide({ totals, peak, giftsCount, exactYears }) {
                 stroke="#f4cf89"
                 strokeWidth={3}
                 fill="url(#tv-gift-area)"
+                dot={renderLatestTotal}
                 isAnimationActive={false}
               />
             </AreaChart>
