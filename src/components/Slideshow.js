@@ -552,8 +552,18 @@ export default function Slideshow() {
               Next
             </button>
           </div>
-          <button type="button" className="tv-fullscreen" onClick={toggleFullscreen}>
-            {fullscreen ? 'Exit full screen' : 'Full screen'}
+          <button
+            type="button"
+            className="tv-fullscreen"
+            onClick={toggleFullscreen}
+            aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+          >
+            <span className="tv-fullscreen-label">
+              {fullscreen ? 'Exit full screen' : 'Full screen'}
+            </span>
+            <span className="tv-fullscreen-compact" aria-hidden="true">
+              {fullscreen ? 'Exit' : '⛶'}
+            </span>
           </button>
         </div>
       </footer>
