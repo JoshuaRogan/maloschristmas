@@ -332,7 +332,8 @@
   gap: clamp(1rem, 4.2vh, 3.9rem);
 }
 
-.tv-history-slide {
+.tv-history-slide,
+.tv-recent-slide {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
@@ -431,6 +432,16 @@
 
 .tv-history-chart .recharts-text {
   font-size: clamp(0.72rem, 1.05vw, 1.3rem);
+}
+
+.tv-recent-chart .tv-recent-value {
+  fill: var(--tv-gold);
+  stroke: #132c23;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 650 clamp(1.05rem, min(3.05vw, 5vh), 2.75rem) / 1 var(--heading);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .tv-history-chart .recharts-area {

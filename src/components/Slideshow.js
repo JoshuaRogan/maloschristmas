@@ -1,6 +1,16 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  LabelList,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import usePageTitle from '../hooks/usePageTitle';
 import { parseCsv, sanitizeRow } from '../utils/csv';
 import {
@@ -58,8 +68,9 @@ function createPresentation(gifts, guesses) {
     ...archive,
   ];
   const history = { type: 'history', title: 'Total gifts over the years', duration: 12500 };
+  const recent = { type: 'recent', title: 'Gifts in the last five years', duration: 12000 };
   const records = { type: 'records', title: 'Most contest wins', duration: 11500 };
-  const highlights = [history, records, history];
+  const highlights = [history, recent, history, records];
   const slides = [];
   for (let index = 0; index < features.length; index += 2) {
     const highlight = highlights[(index / 2) % highlights.length];
@@ -232,6 +243,67 @@ function HistorySlide({ totals, peak, giftsCount, exactYears }) {
   );
 }
 
+function RecentGiftsSlide({ totals }) {
+  const first = totals[0].year;
+  const last = totals[totals.length - 1].year;
+  const values = totals
+    .map(({ year, total }) => `${year}, ${formatNumber(total)} gifts`)
+    .join('. ');
+
+  return (
+    <article className="tv-slide tv-data-slide tv-recent-slide">
+      <header className="tv-slide-heading">
+        <p className="tv-kicker">
+          {first} – {last}
+        </p>
+        <h1>Gifts in the last five years</h1>
+      </header>
+      <div
+        className="tv-history-chart tv-recent-chart"
+        role="img"
+        aria-label={`Exact gift counts. ${values}.`}
+      >
+        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+          <LineChart data={totals} margin={{ left: 8, right: 24, top: 40, bottom: 8 }}>
+            <CartesianGrid vertical={false} stroke="#91aa9b" strokeOpacity={0.23} />
+            <XAxis
+              dataKey="year"
+              interval={0}
+              padding={{ left: 14, right: 24 }}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#e6d9bb' }}
+            />
+            <YAxis
+              width={43}
+              tickCount={4}
+              allowDecimals={false}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#e6d9bb' }}
+            />
+            <Line
+              dataKey="total"
+              stroke="#a8d5b6"
+              strokeWidth={3}
+              dot={{ r: 5, fill: '#f4cf89', stroke: '#17392e', strokeWidth: 2 }}
+              isAnimationActive={false}
+            >
+              <LabelList
+                dataKey="total"
+                className="tv-recent-value"
+                position="top"
+                offset={10}
+                formatter={formatNumber}
+              />
+            </Line>
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </article>
+  );
+}
+
 function RecordsSlide({ winCounts }) {
   const leaders = winCounts.slice(0, 3);
   return (
@@ -270,6 +342,8 @@ function Slide({ slide, presentation }) {
       return <ResultsSlide latest={presentation.latest} ranking={presentation.ranking} />;
     case 'history':
       return <HistorySlide {...presentation} />;
+    case 'recent':
+      return <RecentGiftsSlide totals={presentation.totals.slice(-5)} />;
     default:
       return <RecordsSlide winCounts={presentation.winCounts} />;
   }
