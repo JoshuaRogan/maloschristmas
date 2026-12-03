@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import usePageTitle from '../hooks/usePageTitle';
 import useWindowWidth from '../hooks/useWindowWidth';
+import SlideshowCastButton from './SlideshowCastButton';
 import { parseCsv, sanitizeRow } from '../utils/csv';
 import {
   buildYearTotals,
@@ -374,20 +375,25 @@ function Slide({ slide, presentation }) {
 
 export default function Slideshow() {
   usePageTitle('TV slideshow');
+  const [tvDisplay] = useState(
+    () => new URLSearchParams(window.location.search).get('display') === 'tv',
+  );
   const [presentation, setPresentation] = useState(null);
   const [issue, setIssue] = useState('');
   const [position, setPosition] = useState(0);
   const [playing, setPlaying] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => tvDisplay || !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [controlsHidden, setControlsHidden] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [fullscreenIssue, setFullscreenIssue] = useState('');
+  const [controlIssue, setControlIssue] = useState('');
   const screen = useRef(null);
   const slides = presentation?.slides;
   const length = slides?.length ?? 0;
   const active = slides?.[position];
   const latest = presentation?.latest;
+  const canCast = !tvDisplay && typeof window.PresentationRequest === 'function';
+  const footerHidden = tvDisplay || controlsHidden;
 
   useEffect(() => {
     let cancelled = false;
@@ -395,8 +401,20 @@ export default function Slideshow() {
       .then(([gifts, guesses]) => {
         if (cancelled) return;
         const next = createPresentation(gifts.map(sanitizeRow), guesses.map(sanitizeRow));
-        if (next) setPresentation(next);
-        else setIssue('No contest results are available.');
+        if (next) {
+          if (tvDisplay) {
+            const startSlide = new URLSearchParams(window.location.search).get('slide');
+            setPosition(
+              Math.max(
+                0,
+                next.slides.findIndex(({ id }) => id === startSlide),
+              ),
+            );
+          }
+          setPresentation(next);
+        } else {
+          setIssue('No contest results are available.');
+        }
       })
       .catch(() => {
         if (!cancelled) setIssue('The contest results couldn’t load. Try refreshing the page.');
@@ -404,7 +422,7 @@ export default function Slideshow() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [tvDisplay]);
 
   const move = useCallback(
     (step) => {
@@ -442,10 +460,10 @@ export default function Slideshow() {
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await screen.current.requestFullscreen();
-      setFullscreenIssue('');
+      setControlIssue('');
     } catch {
       setControlsHidden(false);
-      setFullscreenIssue('Full screen is unavailable. The slideshow still fills this window.');
+      setControlIssue('Full screen is unavailable. The slideshow still fills this window.');
     }
   }, []);
 
@@ -454,6 +472,7 @@ export default function Slideshow() {
     setControlsHidden(false);
   }, []);
   useEffect(() => {
+    if (tvDisplay) return;
     function handleKey(event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       const key = event.key.toLowerCase();
@@ -468,10 +487,10 @@ export default function Slideshow() {
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [length, move, playing, toggleFullscreen, togglePlaying]);
+  }, [length, move, playing, toggleFullscreen, togglePlaying, tvDisplay]);
 
   return (
-    <main className="tv-slideshow" data-controls-hidden={controlsHidden} ref={screen}>
+    <main className="tv-slideshow" data-controls-hidden={footerHidden} ref={screen}>
       <header className="tv-banner">
         <div className="tv-brand" aria-label="Malos Christmas">
           <span aria-hidden="true">✦</span>
@@ -514,10 +533,10 @@ export default function Slideshow() {
           </p>
         )}
       </div>
-      <footer className="tv-footer" hidden={controlsHidden}>
-        {fullscreenIssue && (
+      <footer className="tv-footer" hidden={footerHidden} data-can-cast={canCast}>
+        {controlIssue && (
           <p className="tv-message" role="status">
-            {fullscreenIssue}
+            {controlIssue}
           </p>
         )}
         {active && (
@@ -573,6 +592,7 @@ export default function Slideshow() {
               Hide<span className="tv-hide-controls-label"> controls</span>
             </span>
           </button>
+          {canCast && <SlideshowCastButton slideId={active?.id} onIssue={setControlIssue} />}
           <button
             type="button"
             className="tv-fullscreen"
@@ -588,7 +608,7 @@ export default function Slideshow() {
           </button>
         </div>
       </footer>
-      {controlsHidden && (
+      {controlsHidden && !tvDisplay && (
         <button
           type="button"
           className="tv-show-controls"

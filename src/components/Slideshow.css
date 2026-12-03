@@ -608,6 +608,7 @@
   gap: clamp(1px, 0.18vw, 3px);
   min-width: 0;
   max-width: 19rem;
+  overflow: hidden;
 }
 
 .tv-progress span {
@@ -829,6 +830,25 @@
   }
 
   .tv-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .tv-footer[data-can-cast='true'] .tv-controls :is(button, a) {
+    min-width: 36px;
+  }
+}
+
+@media (max-width: 420px) and (orientation: portrait) {
+  .tv-footer[data-can-cast='true'] .tv-position {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tv-footer[data-can-cast='true'] .tv-controls {
     width: 100%;
     justify-content: space-between;
   }
