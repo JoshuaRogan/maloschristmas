@@ -375,10 +375,23 @@ export default function Slideshow() {
         {latest && (
           <>
             <div className="tv-banner-winner">
-              <span>
-                Latest {latest.winners.length > 1 ? 'winners' : 'winner'} · {latest.year}
-              </span>
-              <strong>{latest.names}</strong>
+              {latest.photo && (
+                <div className="tv-banner-portrait" data-year={latest.year}>
+                  <img
+                    sizes="(max-height: 530px) and (orientation: landscape) 132px, (max-width: 580px) 148px, 345px"
+                    srcSet={buildSrcSet(latest.photo, [400, 640, 960], photoOptions)}
+                    src={buildImageUrl(latest.photo, { ...photoOptions, w: 640 })}
+                    alt=""
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <div className="tv-banner-winner-copy">
+                <span>
+                  Latest {latest.winners.length > 1 ? 'winners' : 'winner'} · {latest.year}
+                </span>
+                <strong>{latest.names}</strong>
+              </div>
             </div>
             <div className="tv-banner-guess">
               <span>Winning guess</span>
