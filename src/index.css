@@ -158,6 +158,16 @@ a {
   text-underline-offset: 0.38em;
 }
 
+.site-nav .site-slideshow-link {
+  color: var(--forest);
+}
+
+.site-slideshow-link span {
+  margin-right: 0.35em;
+  color: var(--gold);
+  font-size: 0.72em;
+}
+
 .site-footer {
   padding: 1.6rem 0;
   border-top: 1px solid var(--line);

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
-export default function SiteLayout({ children }) {
+export default function SiteLayout() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
@@ -59,11 +59,15 @@ export default function SiteLayout({ children }) {
             >
               All-time records
             </Link>
+            <Link className="site-slideshow-link" to="/slideshow">
+              <span aria-hidden="true">▶</span>
+              TV slideshow
+            </Link>
           </nav>
         </div>
       </header>
       <main className="site-main" id="main-content" tabIndex={-1}>
-        {children}
+        <Outlet />
       </main>
       <footer className="site-footer">
         <div className="site-inner">
