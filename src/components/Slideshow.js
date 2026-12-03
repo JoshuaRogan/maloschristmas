@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts';
 import usePageTitle from '../hooks/usePageTitle';
+import useWindowWidth from '../hooks/useWindowWidth';
 import { parseCsv, sanitizeRow } from '../utils/csv';
 import {
   buildYearTotals,
@@ -181,6 +182,7 @@ function ResultsSlide({ latest, ranking }) {
 function HistorySlide({ totals, peak, giftsCount, exactYears }) {
   const first = totals[0].year;
   const latest = totals[totals.length - 1];
+  const labelMargin = Math.min(56, Math.max(25, useWindowWidth() * 0.032 + 4));
 
   function renderLatestTotal({ cx, cy, payload }) {
     if (payload.year !== latest.year) return null;
@@ -216,7 +218,7 @@ function HistorySlide({ totals, peak, giftsCount, exactYears }) {
           aria-label={`Annual gift totals from ${first} to ${latest.year}. The latest year had ${formatNumber(latest.total)} gifts. The peak was ${formatNumber(peak.total)} gifts in ${peak.year}.`}
         >
           <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-            <AreaChart data={totals} margin={{ left: 2, right: 10, top: 12, bottom: 0 }}>
+            <AreaChart data={totals} margin={{ left: 2, right: labelMargin, top: 12, bottom: 0 }}>
               <defs>
                 <linearGradient id="tv-gift-area" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#efc479" stopOpacity={0.39} />
