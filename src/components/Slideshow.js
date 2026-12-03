@@ -380,6 +380,7 @@ export default function Slideshow() {
   const [playing, setPlaying] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
+  const [controlsHidden, setControlsHidden] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenIssue, setFullscreenIssue] = useState('');
   const screen = useRef(null);
@@ -443,27 +444,34 @@ export default function Slideshow() {
       else await screen.current.requestFullscreen();
       setFullscreenIssue('');
     } catch {
+      setControlsHidden(false);
       setFullscreenIssue('Full screen is unavailable. The slideshow still fills this window.');
     }
   }, []);
 
-  const togglePlaying = () => setPlaying((current) => !current);
+  const togglePlaying = useCallback(() => {
+    setPlaying((current) => !current);
+    setControlsHidden(false);
+  }, []);
   useEffect(() => {
     function handleKey(event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const key = event.key.toLowerCase();
       if (event.key === 'ArrowLeft') move(-1);
       else if (event.key === 'ArrowRight') move(1);
       else if (event.key === ' ' && !event.target.closest?.('button, a')) togglePlaying();
-      else if (event.key.toLowerCase() === 'f') toggleFullscreen();
-      else return;
+      else if (key === 'f') toggleFullscreen();
+      else if (key === 'h' && playing && length && !event.repeat) {
+        setControlsHidden((hidden) => !hidden);
+      } else return;
       event.preventDefault();
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [move, toggleFullscreen]);
+  }, [length, move, playing, toggleFullscreen, togglePlaying]);
 
   return (
-    <main className="tv-slideshow" ref={screen}>
+    <main className="tv-slideshow" data-controls-hidden={controlsHidden} ref={screen}>
       <header className="tv-banner">
         <div className="tv-brand" aria-label="Malos Christmas">
           <span aria-hidden="true">✦</span>
@@ -506,7 +514,7 @@ export default function Slideshow() {
           </p>
         )}
       </div>
-      <footer className="tv-footer">
+      <footer className="tv-footer" hidden={controlsHidden}>
         {fullscreenIssue && (
           <p className="tv-message" role="status">
             {fullscreenIssue}
@@ -515,6 +523,7 @@ export default function Slideshow() {
         {active && (
           <div
             className="tv-position"
+            role="group"
             aria-label={`Slide ${position + 1} of ${length}: ${active.title}`}
           >
             <span>
@@ -554,6 +563,18 @@ export default function Slideshow() {
           </div>
           <button
             type="button"
+            onClick={() => setControlsHidden(true)}
+            disabled={!active || !playing}
+            aria-label="Hide slideshow controls"
+            aria-keyshortcuts="H"
+            title="Hide controls (H)"
+          >
+            <span>
+              Hide<span className="tv-hide-controls-label"> controls</span>
+            </span>
+          </button>
+          <button
+            type="button"
             className="tv-fullscreen"
             onClick={toggleFullscreen}
             aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
@@ -567,6 +588,17 @@ export default function Slideshow() {
           </button>
         </div>
       </footer>
+      {controlsHidden && (
+        <button
+          type="button"
+          className="tv-show-controls"
+          onClick={() => setControlsHidden(false)}
+          aria-label="Show slideshow controls"
+          aria-keyshortcuts="H"
+        >
+          <span>Click, tap, or press H to show controls</span>
+        </button>
+      )}
     </main>
   );
 }
