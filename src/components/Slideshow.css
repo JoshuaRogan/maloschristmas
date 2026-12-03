@@ -509,7 +509,7 @@
 .tv-progress {
   display: flex;
   flex: 1;
-  gap: 0.25rem;
+  gap: clamp(1px, 0.18vw, 3px);
   min-width: 0;
   max-width: 19rem;
 }

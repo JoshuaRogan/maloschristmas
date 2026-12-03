@@ -40,33 +40,34 @@ function createPresentation(gifts, guesses) {
   const peak = totals.reduce((highest, row) => (row.total > highest.total ? row : highest));
   const exactYears = winners.filter(({ best }) => best === 0).length;
   const winCounts = deriveOverallWinCounts(winners);
-  const decades = new Set();
-  const archive = winners
-    .slice(0, -1)
-    .reverse()
-    .filter(({ year, photo }) => {
-      const decade = Math.floor(Number(year) / 10);
-      if (!photo || decades.has(decade)) return false;
-      decades.add(decade);
-      return true;
-    })
-    .map((result) => ({
-      id: result.year,
+  const resultsByYear = new Map(winners.map((result) => [result.year, result]));
+  const archive = Object.entries(winnerImageMap)
+    .filter(([year, photo]) => photo && year !== latest.year)
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([year, photo]) => ({
+      id: year,
       type: 'winner',
-      title: `${result.year} winner photo`,
+      title: `${year} winner photo`,
       duration: 9500,
-      result,
+      result: resultsByYear.get(year) ?? { year, photo, winners: [] },
     }));
 
-  const slides = [
+  const features = [
     { id: 'latest', type: 'winner', title: 'Latest winner', duration: 11000, result: latest },
     { id: 'results', type: 'results', title: `${latest.year} contest results`, duration: 11500 },
-    ...archive.slice(0, 1),
-    { id: 'history', type: 'history', title: 'Total gifts over the years', duration: 12500 },
-    ...archive.slice(1, 2),
-    { id: 'records', type: 'records', title: 'Most contest wins', duration: 11500 },
-    ...archive.slice(2),
+    ...archive,
   ];
+  const history = { type: 'history', title: 'Total gifts over the years', duration: 12500 };
+  const records = { type: 'records', title: 'Most contest wins', duration: 11500 };
+  const highlights = [history, records, history];
+  const slides = [];
+  for (let index = 0; index < features.length; index += 2) {
+    const highlight = highlights[(index / 2) % highlights.length];
+    slides.push(...features.slice(index, index + 2), {
+      ...highlight,
+      id: `${highlight.type}-${index}`,
+    });
+  }
   return {
     latest,
     ranking,
@@ -111,19 +112,21 @@ function WinnerSlide({ result, latest }) {
     <article className={`tv-slide tv-winner-slide${photo ? ' tv-has-photo' : ''}`}>
       <div className="tv-winner-copy">
         <p className="tv-kicker">
-          <span aria-hidden="true">✦</span> {year} contest {label}
+          <span aria-hidden="true">✦</span> {names ? `${year} contest ${label}` : 'Winner photo'}
         </p>
-        <h1>{names}</h1>
-        <dl className="tv-winner-facts">
-          <div>
-            <dt>{latest ? 'Total gifts' : 'Winning guess'}</dt>
-            <dd>{formatNumber(latest ? total : guess)}</dd>
-          </div>
-          <div>
-            <dt>{best === 0 ? 'Result' : allOver ? 'Gifts over' : 'Gifts under'}</dt>
-            <dd>{best === 0 ? 'Exact' : formatNumber(best)}</dd>
-          </div>
-        </dl>
+        <h1>{names || `Christmas ${year}`}</h1>
+        {names && (
+          <dl className="tv-winner-facts">
+            <div>
+              <dt>{latest ? 'Total gifts' : 'Winning guess'}</dt>
+              <dd>{formatNumber(latest ? total : guess)}</dd>
+            </div>
+            <div>
+              <dt>{best === 0 ? 'Result' : allOver ? 'Gifts over' : 'Gifts under'}</dt>
+              <dd>{best === 0 ? 'Exact' : formatNumber(best)}</dd>
+            </div>
+          </dl>
+        )}
       </div>
       {photo && <Photo source={photo} description={`${year} contest ${label} photo`} />}
     </article>
