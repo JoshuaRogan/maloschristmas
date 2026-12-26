@@ -734,6 +734,12 @@ a {
   object-position: 56% 43%;
   transition: transform 0.2s ease;
 }
+/* Keep Tom and Bradley in frame when the portrait fills a landscape card. */
+:is(.winner-feature-photo, .photo-card-image, .profile-photo, .carousel-thumbnail)
+  img[src*='winner_2026.jpg'] {
+  object-position: center 5%;
+}
+
 .winner-feature-photo:hover img {
   transform: scale(1.025);
 }

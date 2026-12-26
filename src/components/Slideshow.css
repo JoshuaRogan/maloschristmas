@@ -107,6 +107,16 @@
   object-fit: contain;
 }
 
+/* Bradley is on the right in the 2026 prize photo. */
+.tv-banner-portrait[data-year='2026'] img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 385%;
+  height: auto;
+  transform: translate(-62.5%, -24.5%);
+}
+
 /* Frame Carter on the right side of the original 2025 prize photo. */
 .tv-banner-portrait[data-year='2025'] img {
   position: absolute;
